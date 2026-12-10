@@ -1,11 +1,143 @@
 ---
-import Welcome from '../components/Welcome.astro';
-import Layout from '../layouts/Layout.astro';
-
-// Welcome to Astro! Wondering what to do next? Check out the Astro documentation at https://docs.astro.build
-// Don't want to use any of this? Delete everything in this file, the `assets`, `components`, and `layouts` directories, and start fresh.
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PhotoCarousel from '../components/PhotoCarousel.tsx';
+import SpecsTabs from '../components/SpecsTabs.tsx';
+import PriceNegotiator from '../components/PriceNegotiator.tsx';
 ---
 
-<Layout>
-	<Welcome />
-</Layout>
+<BaseLayout>
+	<!-- Top Urgency & Contact Bar -->
+	<header class='sticky top-0 z-50 border-b border-white/10 bg-[#0a0a0c]/85 backdrop-blur-md'>
+		<div class='mx-auto flex max-w-6xl items-center justify-between gap-2 px-3.5 py-2.5 sm:px-6 sm:py-3'>
+			<div class='flex min-w-0 items-center gap-2 sm:gap-3'>
+				<span class='inline-block h-2 w-2 shrink-0 rounded-full bg-[#e53935] animate-ping'></span>
+				<span class='font-display shrink-0 text-lg sm:text-2xl tracking-wider text-white'>
+					Oportunidad <span class='text-[#e53935]'>Única</span>
+				</span>
+			</div>
+		</div>
+	</header>
+
+	<main class='mx-auto max-w-6xl space-y-8 sm:space-y-14 px-3.5 py-3 sm:px-6 sm:py-6 mb-10'>
+		<!-- Hero Section -->
+		<section class='grid grid-cols-1 items-center gap-5 lg:grid-cols-12 lg:gap-10'>
+			<div class='min-w-0 space-y-4 sm:space-y-5 lg:col-span-7'>
+				<h1 class='font-display text-4xl sm:text-6xl lg:text-7xl leading-[0.95] text-white'>
+					EN VENTA - KIA RIO HATCHBACK <span class='text-[#e53935]'>2013</span>
+				</h1>
+
+				<p class='max-w-xl text-sm sm:text-lg leading-snug sm:leading-relaxed text-[#9e9ea8]'>
+					Hatchback • Motor 1.400 cc súper económico • Transmisión Manual
+				</p>
+
+				<!-- Mobile Photo Gallery -->
+				<div class='min-w-0 lg:hidden'>
+					<PhotoCarousel client:load />
+				</div>
+
+				<!-- Price Strip (Hero Only) -->
+				<div class='flex items-center justify-between gap-3 rounded-2xl border border-white/10 bg-[#131317] p-4 sm:p-5'>
+					<div class='min-w-0'>
+						<span class='block text-[11px] sm:text-xs font-semibold uppercase tracking-wider text-[#9e9ea8]'>
+							Precio (Negociable)
+						</span>
+						<span class='font-mono-tech text-2xl sm:text-4xl font-bold text-[#00e676]'>
+							₡3.600.000
+						</span>
+					</div>
+
+					<a
+						href='#acciones-rapidas'
+						class='shrink-0 inline-flex items-center justify-center rounded-xl bg-[#e53935] px-3.5 py-2 sm:px-4 sm:py-2.5 text-xs sm:text-sm font-bold text-white shadow-[0_0_20px_rgba(229,57,53,0.35)] hover:bg-[#c62828] transition'
+					>
+						Estoy Interesado
+					</a>
+				</div>
+			</div>
+
+			<!-- Desktop Photo Gallery -->
+			<div class='hidden min-w-0 lg:block lg:col-span-5'>
+				<PhotoCarousel client:load />
+			</div>
+		</section>
+
+		<!-- Quick Actions & Contact Section -->
+		<section
+			id='acciones-rapidas'
+			aria-label='Acciones rápidas y medios de contacto'
+			class='min-w-0 scroll-mt-20 relative rounded-2xl border border-white/10 bg-[#131317] p-4 sm:p-5 space-y-3'
+		>
+			<div class='flex flex-col sm:flex-row sm:items-center justify-between gap-1'>
+				<span class='text-[11px] sm:text-xs font-semibold uppercase tracking-wider text-[#9e9ea8]'>
+					Navegación y medios de contacto disponibles
+				</span>
+				<span class='font-mono-tech text-[11px] text-[#ffffff]'>
+					Traspaso + Marchamo 2027 • 8358-3707
+				</span>
+			</div>
+
+			<div class='grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5'>
+				<a
+					href='#specs-tabs'
+					class='inline-flex items-center justify-center rounded-xl bg-[#ffffff] px-4 py-2.5 sm:py-3 text-xs sm:text-sm font-bold text-[#0a0a0c] hover:bg-[#00ff0d] transition'
+				>
+					Ver Detalles Técnicos
+				</a>
+				<a
+					href='#negociar'
+					class='inline-flex items-center justify-center rounded-xl bg-[#ffffff] px-4 py-2.5 sm:py-3 text-xs sm:text-sm font-bold text-[#0a0a0c] hover:bg-[#00ff0d] transition'
+				>
+					Negociemos el precio
+				</a>
+
+				<a
+					href='tel:+50683583707'
+					class='inline-flex items-center justify-center rounded-xl bg-[#e4e4e4] px-4 py-2.5 sm:py-3 text-xs sm:text-sm font-bold text-[#0a0a0c] hover:bg-[#00ff0d] transition'
+				>
+					📞 Llamada Directa
+				</a>
+				<a
+					href='https://wa.me/50683583707?text=%C2%A1Hola!%20Me%20interesa%20ver%20el%20Kia%20Rio%20Hatchback%202013.'
+					target='_blank'
+					rel='noopener noreferrer'
+					class='inline-flex items-center justify-center rounded-xl bg-[#25D366] px-4 py-2.5 sm:py-3 text-xs sm:text-sm font-bold text-[#0a0a0c] hover:bg-[#00ff0d] transition'
+				>
+					WhatsApp Directo
+				</a>
+			</div>
+		</section>
+
+		<!-- Detailed Specs Filter Tabs -->
+		<section
+			id='specs-tabs'
+			aria-labelledby='specs-tabs-section-heading'
+			class='min-w-0 scroll-mt-16 relative'
+		>
+			<SpecsTabs client:visible />
+		</section>
+
+		<!-- Price Negotiator Section -->
+		<section
+			id='negociar'
+			aria-label='Negociador de precio y oferta por WhatsApp'
+			class='min-w-0 scroll-mt-16 relative'
+		>
+			<PriceNegotiator client:load />
+		</section>
+	</main>
+
+	<footer class='border-t border-white/10 py-6 sm:py-8 px-4 text-center text-xs text-[#9e9ea8] space-y-1.5'>
+		<p>Kia Rio Hatchback 2013 • Venta Directa • Tel/WhatsApp: 8358-3707</p>
+		<p>
+			Website desarrollado por{' '}
+			<a
+				href='https://github.com/JScafidi616'
+				target='_blank'
+				rel='noopener noreferrer'
+				class='font-semibold text-[#f4f4f6] underline decoration-white/25 underline-offset-4 hover:text-[#ffb74d] hover:decoration-[#ffb74d] transition'
+			>
+				Joseph Scafidi
+			</a>
+		</p>
+	</footer>
+</BaseLayout>
