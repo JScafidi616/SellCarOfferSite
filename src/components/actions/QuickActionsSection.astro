@@ -1,0 +1,40 @@
+---
+import type { QuickActionsConfig } from '../../types/actions';
+import { QUICK_ACTIONS_CONFIG } from '../../data/quickActions';
+import ActionButton from './ActionButton.astro';
+
+interface Props {
+	config?: QuickActionsConfig;
+}
+
+const { config = QUICK_ACTIONS_CONFIG } = Astro.props;
+---
+
+<section
+	id='acciones-rapidas'
+	aria-label='Acciones rápidas y medios de contacto'
+	class='min-w-0 overflow-hidden scroll-mt-16 sm:scroll-mt-20 relative rounded-3xl border border-white/10 bg-[#131317] p-4 sm:p-6 shadow-2xl space-y-3.5 sm:space-y-4'
+>
+	<div class='pointer-events-none absolute -top-20 -right-20 h-48 w-48 rounded-full bg-[#00e676]/10 blur-3xl' />
+
+	<!-- Header Bar -->
+	<div class='relative z-10 flex min-w-0 flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-3'>
+		<span class='text-[11px] sm:text-xs font-semibold uppercase tracking-wider text-[#9e9ea8]'>
+			{config.eyebrow}
+		</span>
+
+		<div class='inline-flex min-w-0 items-center gap-2 rounded-full border border-[#00e676]/25 bg-[#00e676]/10 px-2.5 py-1'>
+			<span class='h-1.5 w-1.5 shrink-0 rounded-full bg-[#00e676]' />
+			<span class='font-mono-tech truncate text-[11px] font-semibold text-[#00e676]'>
+				{config.highlightBadge}
+			</span>
+		</div>
+	</div>
+
+	<!-- 2x2 Mobile Thumb Grid -> 4-Column Desktop Row -->
+	<div class='relative z-10 grid min-w-0 grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3'>
+		{config.actions.map((action) => (
+			<ActionButton action={action} />
+		))}
+	</div>
+</section>
