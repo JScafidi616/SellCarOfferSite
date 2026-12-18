@@ -1,7 +1,7 @@
 import type { CarPhoto } from "../types/gallery";
-import front from "../assets/car-2.png";
-import rear from "../assets/car-1.png";
-import interior from "../assets/car-3.png";
+import front from "../assets/car-2.webp";
+import rear from "../assets/car-1.webp";
+import interior from "../assets/car-3.webp";
 
 export const PHOTO_ZOOM_LEVELS = [1, 1.75, 2.5] as const;
 
