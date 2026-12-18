@@ -1,27 +1,30 @@
 import type { CarPhoto } from "../types/gallery";
+import front from "../assets/car-2.png";
+import rear from "../assets/car-1.png";
+import interior from "../assets/car-3.png";
+
+export const PHOTO_ZOOM_LEVELS = [1, 1.75, 2.5] as const;
 
 export const DEFAULT_CAR_PHOTOS: CarPhoto[] = [
   {
-    id: "front-34",
-    src: "/car-2.png",
+    id: "front",
+    src: front,
     alt: "Kia Rio Hatchback 2013 vista frontal tres cuartos",
-    caption: "Línea deportiva hatchback con pintura cuidada y focos claros",
-    tag: "Exterior/Frontal",
+    tag: "EXTERIOR/FRONTAL",
+    caption: "Línea deportiva hatchback con pintura cuidada y focos claros.",
   },
   {
-    id: "rear-34",
-    src: "/car-1.png",
+    id: "rear",
+    src: rear,
     alt: "Kia Rio Hatchback 2013 vista trasera",
-    caption: "Amplio maletero abatible ideal para viajes o uso diario",
-    tag: "Exterior/Trasera",
+    tag: "EXTERIOR/POSTERIOR",
+    caption: "Amplio maletero abatible ideal para viajes o uso diario.",
   },
   {
-    id: "interior-dash",
-    src: "/car-3.png",
-    alt: "Interior y tablero de Kia Rio Hatchback 2013",
-    caption: "Cabina limpia, controles al alcance y A/C enfriando al 100%",
-    tag: "Interior",
+    id: "interior",
+    src: interior,
+    alt: "Kia Rio Hatchback 2013 interior",
+    tag: "INTERIOR",
+    caption: "Cabina limpia, controles al alcance y A/C enfriando al 100%.",
   },
 ];
-
-export const PHOTO_ZOOM_LEVELS = [1, 2, 2.75] as const;

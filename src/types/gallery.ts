@@ -1,7 +1,12 @@
+import type { ImageMetadata } from "astro";
+
+export type PhotoSource = string | ImageMetadata;
+
 export interface CarPhoto {
   id: string;
-  src: string;
+  src: PhotoSource;
+  lightboxSrc?: PhotoSource;
   alt: string;
-  caption: string;
   tag: string;
+  caption: string;
 }

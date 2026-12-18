@@ -1,8 +1,13 @@
-import React, { useState, useEffect, useCallback, useRef } from "react";
+import React, {
+  useState,
+  useEffect,
+  useCallback,
+  useRef,
+  StrictMode,
+} from "react";
 import { createPortal } from "react-dom";
-import type { CarPhoto } from "../types/gallery";
+import type { CarPhoto, PhotoSource } from "../types/gallery";
 import { DEFAULT_CAR_PHOTOS, PHOTO_ZOOM_LEVELS } from "../data/carPhotos";
-import { StrictMode } from "react";
 
 export type { CarPhoto };
 
@@ -11,7 +16,12 @@ interface PhotoCarouselProps {
   onSelectPhoto?: (photo: CarPhoto, index: number) => void;
 }
 
-export default function PhotoCarousel({
+const resolveSrc = (source?: PhotoSource): string => {
+  if (!source) return "";
+  return typeof source === "string" ? source : source.src;
+};
+
+function PhotoCarouselContent({
   photos = DEFAULT_CAR_PHOTOS,
   onSelectPhoto,
 }: PhotoCarouselProps) {
@@ -276,6 +286,11 @@ export default function PhotoCarousel({
 
   if (!currentPhoto) return null;
 
+  const activeStageSrc = resolveSrc(currentPhoto.src);
+  const activeLightboxSrc = resolveSrc(
+    currentPhoto.lightboxSrc ?? currentPhoto.src,
+  );
+
   const lightboxModal = lightboxOpen ? (
     <div
       role="dialog"
@@ -318,7 +333,7 @@ export default function PhotoCarousel({
         >
           {!brokenIds[currentPhoto.id] ? (
             <img
-              src={currentPhoto.src}
+              src={activeLightboxSrc}
               alt={currentPhoto.alt}
               draggable={false}
               onMouseDown={handleImageMouseDown}
@@ -382,8 +397,10 @@ export default function PhotoCarousel({
         </div>
 
         <div className="flex min-h-[4.75rem] flex-col justify-between gap-2.5 border-t border-white/10 px-4 py-3.5 text-xs text-[#f4f4f6] sm:min-h-[3.75rem] sm:px-5 sm:text-sm">
-          <span className="h-10 sm:h-5">{currentPhoto.caption}</span>
-          <span className="mt-auto font-mono-tech text-[11px] text-[#9e9ea8] sm:text-xs ">
+          <span className="h-10 overflow-hidden sm:h-5">
+            {currentPhoto.caption}
+          </span>
+          <span className="mt-auto font-mono-tech text-[11px] text-[#9e9ea8] sm:text-xs">
             {zoomLevel > 1
               ? "Arrastrá para mover • Tocá ZOOM para volver a 1x"
               : "Deslizá o usá ← / → • Tocá la foto para zoom"}
@@ -406,7 +423,7 @@ export default function PhotoCarousel({
 
         {!brokenIds[currentPhoto.id] ? (
           <img
-            src={currentPhoto.src}
+            src={activeStageSrc}
             alt={currentPhoto.alt}
             draggable={false}
             onError={() => markBroken(currentPhoto.id)}
@@ -485,6 +502,7 @@ export default function PhotoCarousel({
         <div className="grid grid-cols-3 gap-2">
           {photos.map((photo, idx) => {
             const isActive = idx === activeIndex;
+            const thumbSrc = resolveSrc(photo.src);
             return (
               <button
                 key={photo.id}
@@ -499,7 +517,7 @@ export default function PhotoCarousel({
               >
                 {!brokenIds[photo.id] ? (
                   <img
-                    src={photo.src}
+                    src={thumbSrc}
                     alt={photo.alt}
                     draggable={false}
                     onError={() => markBroken(photo.id)}
@@ -526,5 +544,17 @@ export default function PhotoCarousel({
         ? createPortal(lightboxModal, document.body)
         : null}
     </div>
+  );
+}
+
+export default function PhotoCarousel(props: PhotoCarouselProps) {
+  if (!import.meta.env.DEV) {
+    return <PhotoCarouselContent {...props} />;
+  }
+
+  return (
+    <StrictMode>
+      <PhotoCarouselContent {...props} />
+    </StrictMode>
   );
 }
