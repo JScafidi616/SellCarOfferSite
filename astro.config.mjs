@@ -1,18 +1,21 @@
 // @ts-check
-import { defineConfig } from 'astro/config';
+import { defineConfig } from "astro/config";
 
-import react from '@astrojs/react';
+import react from "@astrojs/react";
 
-import cloudflare from '@astrojs/cloudflare';
+import cloudflare from "@astrojs/cloudflare";
 
-import tailwindcss from '@tailwindcss/vite';
+import tailwindcss from "@tailwindcss/vite";
 
 // https://astro.build/config
 export default defineConfig({
-    integrations: [react()],
-    adapter: cloudflare(),
-    vite: {
-      // Optional: optimize build
-      plugins: [tailwindcss()],
-    },
+  integrations: [react()],
+  adapter: cloudflare(),
+  vite: {
+    // Optional: optimize build
+    plugins: [tailwindcss()],
+  },
+  experimental: {
+    chromeDevtoolsWorkspace: true,
+  },
 });

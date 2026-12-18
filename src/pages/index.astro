@@ -1,9 +1,11 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import HeroSection from '../components/hero/HeroSection.astro';
 import PhotoCarousel from '../components/PhotoCarousel.tsx';
 import SpecsTabs from '../components/SpecsTabs.tsx';
 import PriceNegotiator from '../components/PriceNegotiator.tsx';
 import QuickActionsSection from '../components/actions/QuickActionsSection.astro';
+import { StrictMode } from 'react';
 ---
 
 <BaseLayout>
@@ -30,52 +32,10 @@ import QuickActionsSection from '../components/actions/QuickActionsSection.astro
 
 	<main class='mx-auto flex w-full max-w-6xl min-w-0 flex-col gap-5 sm:gap-12 px-3 py-3 sm:px-6 sm:py-6 mb-8'>
 		<!-- Hero Section: Contained above-the-fold mobile hierarchy -->
-		<section
-			aria-label='Resumen principal del vehículo'
-			class='min-w-0 overflow-hidden rounded-3xl border border-white/10 bg-[#131317]/75 p-3.5 sm:border-0 sm:bg-transparent sm:p-0'
-		>
-			<div class='grid min-w-0 grid-cols-1 items-center gap-3.5 sm:gap-5 lg:grid-cols-12 lg:gap-10'>
-				<div class='min-w-0 space-y-2.5 sm:space-y-5 lg:col-span-7'>
-					<h1 class='font-display text-3xl sm:text-6xl lg:text-7xl leading-[0.96] tracking-wide text-white break-words'>
-						EN VENTA - KIA RIO HATCHBACK{' '}
-						<span class='text-[#e53935]'>2013</span>
-					</h1>
-
-					<p class='max-w-xl text-xs sm:text-lg leading-snug sm:leading-relaxed text-[#9e9ea8]'>
-						Hatchback • Motor 1.400 cc súper económico • Transmisión Manual
-					</p>
-
-					<!-- Mobile Photo Gallery -->
-					<div class='min-w-0 lg:hidden'>
-						<PhotoCarousel client:load />
-					</div>
-
-					<!-- Price Strip (Hero Only) -->
-					<div class='flex min-w-0 items-center justify-between gap-2.5 rounded-2xl border border-white/10 bg-[#0a0a0c]/85 sm:bg-[#131317] p-3 sm:p-5'>
-						<div class='min-w-0'>
-							<span class='block text-[10px] sm:text-xs font-semibold uppercase tracking-wider text-[#9e9ea8]'>
-								Precio (Negociable)
-							</span>
-							<span class='font-mono-tech block truncate text-xl sm:text-4xl font-bold text-[#00e676]'>
-								₡3.600.000
-							</span>
-						</div>
-
-						<a
-							href='#acciones-rapidas'
-							class='shrink-0 inline-flex items-center justify-center rounded-xl bg-[#e53935] px-3 py-2 sm:px-4 sm:py-2.5 text-xs sm:text-sm font-bold text-white shadow-[0_0_20px_rgba(229,57,53,0.35)] hover:bg-[#c62828] transition'
-						>
-							Estoy Interesado
-						</a>
-					</div>
-				</div>
-
-				<!-- Desktop Photo Gallery -->
-				<div class='hidden min-w-0 lg:block lg:col-span-5'>
-					<PhotoCarousel client:load />
-				</div>
-			</div>
-		</section>
+		<HeroSection>
+			<PhotoCarousel slot='mobile-gallery' client:load />
+			<PhotoCarousel slot='desktop-gallery' client:load />
+		</HeroSection>
 
 		<!-- Quick Actions & Contact Section -->
 		<QuickActionsSection />

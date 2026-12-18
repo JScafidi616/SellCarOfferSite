@@ -1,0 +1,158 @@
+---
+import type { HeroConfig } from '../../types/hero';
+import { DEFAULT_HERO_CONFIG } from '../../data/hero';
+
+interface Props {
+	config?: HeroConfig;
+}
+
+const { config = DEFAULT_HERO_CONFIG } = Astro.props;
+const { priceStrip } = config;
+---
+
+<section
+	aria-label={config.ariaLabel}
+	class='relative min-w-0 overflow-hidden rounded-3xl border border-white/10 bg-[#131317]/85 p-3 sm:border-0 sm:bg-transparent sm:p-0'
+>
+	<div class='relative z-10 grid min-w-0 grid-cols-1 items-center gap-2.5 sm:gap-6 lg:grid-cols-12 lg:gap-10'>
+		<!-- Content Column -->
+		<div class='min-w-0 space-y-2 sm:space-y-4 lg:col-span-7'>
+			<!-- Desktop-only Status Badge -->
+			<div class='hidden lg:inline-flex max-w-full items-center gap-2 rounded-full border border-[#00e676]/25 bg-[#00e676]/10 px-3 py-1'>
+				<span class='h-1.5 w-1.5 shrink-0 rounded-full bg-[#00e676]' />
+				<span class='truncate font-mono-tech text-xs font-semibold uppercase tracking-wider text-[#00e676]'>
+					{config.statusBadge}
+				</span>
+			</div>
+
+			<!-- 1. Title -->
+			<h1 class='font-display text-5xl sm:text-6xl lg:text-7xl leading-[0.95] tracking-wide text-white wrap-break-word'>
+				{config.titlePrefix}{' '}
+				<span class='text-[#e53935]'>{config.titleHighlight}</span>
+			</h1>
+
+			<!-- Mobile-only Auto-Scrolling Highlight Ticker (single compact line) -->
+			<div
+				class='hero-marquee relative overflow-hidden lg:hidden'
+				aria-label='Características clave'
+			>
+				<div class='hero-marquee-track flex w-max items-center gap-1.5'>
+					{[...config.highlights, ...config.highlights].map((chip, idx) => (
+						<span
+							aria-hidden={idx >= config.highlights.length ? 'true' : undefined}
+							class={`font-mono-tech shrink-0 inline-flex items-center rounded-md border px-2 py-0.5 text-[10px] font-medium whitespace-nowrap ${
+								chip.accent
+									? 'border-[#ffb74d]/30 bg-[#ffb74d]/10 text-[#ffb74d]'
+									: 'border-white/10 bg-[#0a0a0c]/80 text-[#d4d4dc]'
+							}`}
+						>
+							{chip.label}
+						</span>
+					))}
+				</div>
+				<!-- Subtle side fade masks -->
+				<div class='pointer-events-none absolute inset-y-0 left-0 w-4 bg-gradient-to-r from-[#131317] to-transparent' />
+				<div class='pointer-events-none absolute inset-y-0 right-0 w-4 bg-gradient-to-l from-[#131317] to-transparent' />
+			</div>
+
+			<!-- Desktop-only Static Highlight Chips -->
+			<ul
+				aria-label='Características clave'
+				class='hidden lg:flex flex-wrap gap-2'
+			>
+				{config.highlights.map((chip) => (
+					<li
+						class={`font-mono-tech inline-flex items-center rounded-lg border px-2.5 py-1 text-xs font-medium ${
+							chip.accent
+								? 'border-[#ffb74d]/30 bg-[#ffb74d]/10 text-[#ffb74d]'
+								: 'border-white/10 bg-[#0a0a0c]/80 text-[#d4d4dc]'
+						}`}
+					>
+						{chip.label}
+					</li>
+				))}
+			</ul>
+
+			<!-- 2. Mobile Photo Gallery Slot (PhotoCarousel untouched) -->
+			<div class='min-w-0 lg:hidden'>
+				<slot name='mobile-gallery' />
+			</div>
+
+			<!-- 3 & 4. Price + "Estoy Interesado >" CTA -->
+			<div class='flex min-w-0 items-center justify-between gap-2.5 rounded-2xl border border-white/10 bg-[#0a0a0c]/90 sm:bg-[#131317] p-3 sm:p-5 shadow-xl'>
+				<div class='min-w-0'>
+					<span class='block text-[10px] sm:text-xs font-semibold uppercase tracking-wider text-[#9e9ea8]'>
+						{priceStrip.label}
+					</span>
+					<div class='flex items-baseline gap-1.5 sm:gap-2'>
+						{priceStrip.previousPriceFormatted && (
+							<span class='hidden sm:inline font-mono-tech text-base font-bold text-[#9e9ea8] line-through'>
+								{priceStrip.previousPriceFormatted}
+							</span>
+						)}
+						<span class='font-mono-tech truncate text-xl sm:text-4xl font-bold text-[#00e676]'>
+							{priceStrip.priceFormatted}
+						</span>
+					</div>
+				</div>
+
+				<a
+					href={priceStrip.ctaHref}
+					aria-label={priceStrip.ctaAriaLabel ?? priceStrip.ctaLabel}
+					class='group inline-flex min-h-[44px] sm:min-h-[48px] shrink-0 items-center justify-center gap-1.5 rounded-xl bg-[#e53935] px-3.5 py-2 sm:px-5 sm:py-3 text-xs sm:text-sm font-bold text-white shadow-[0_0_20px_rgba(229,57,53,0.35)] transition-all hover:bg-[#c62828] active:scale-[0.98]'
+				>
+					<span>{priceStrip.ctaLabel}</span>
+					<svg
+						class='h-4 w-4 shrink-0 transition-transform group-hover:translate-x-0.5'
+						viewBox='0 0 24 24'
+						fill='none'
+						stroke='currentColor'
+						stroke-width='2.4'
+						aria-hidden='true'
+					>
+						<path
+							stroke-linecap='round'
+							stroke-linejoin='round'
+							d='M9 5l7 7-7 7'
+						/>
+					</svg>
+				</a>
+			</div>
+		</div>
+
+		<!-- Desktop Photo Gallery Slot (PhotoCarousel untouched) -->
+		<div class='hidden min-w-0 lg:block lg:col-span-5'>
+			<slot name='desktop-gallery' />
+		</div>
+	</div>
+</section>
+
+<style>
+	@keyframes hero-marquee-scroll {
+		from {
+			transform: translate3d(0, 0, 0);
+		}
+		to {
+			transform: translate3d(-50%, 0, 0);
+		}
+	}
+
+	.hero-marquee-track {
+		animation: hero-marquee-scroll 16s linear infinite;
+		will-change: transform;
+	}
+
+	.hero-marquee:hover .hero-marquee-track,
+	.hero-marquee:active .hero-marquee-track {
+		animation-play-state: paused;
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.hero-marquee-track {
+			animation: none;
+		}
+		.hero-marquee {
+			overflow-x: auto;
+		}
+	}
+</style>

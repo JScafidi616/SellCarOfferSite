@@ -1,50 +1,23 @@
 import React, { useState, useEffect, useCallback, useRef } from "react";
+import { createPortal } from "react-dom";
+import type { CarPhoto } from "../types/gallery";
+import { DEFAULT_CAR_PHOTOS, PHOTO_ZOOM_LEVELS } from "../data/carPhotos";
+import { StrictMode } from "react";
 
-export interface CarPhoto {
-  id: string;
-  src: string;
-  alt: string;
-  caption: string;
-  tag: string;
-}
+export type { CarPhoto };
 
 interface PhotoCarouselProps {
   photos?: CarPhoto[];
   onSelectPhoto?: (photo: CarPhoto, index: number) => void;
 }
 
-const DEFAULT_PHOTOS: CarPhoto[] = [
-  {
-    id: "front-34",
-    src: "/car-2.png",
-    alt: "Kia Rio Hatchback 2013 vista frontal tres cuartos",
-    caption: "Línea deportiva hatchback con pintura cuidada y focos claros",
-    tag: "Exterior/Frontal",
-  },
-  {
-    id: "rear-34",
-    src: "/car-1.png",
-    alt: "Kia Rio Hatchback 2013 vista trasera",
-    caption: "Amplio maletero abatible ideal para viajes o uso diario",
-    tag: "Exterior/Trasera",
-  },
-  {
-    id: "interior-dash",
-    src: "/car-3.png",
-    alt: "Interior y tablero de Kia Rio Hatchback 2013",
-    caption: "Cabina limpia, controles al alcance y A/C enfriando al 100%",
-    tag: "Interior",
-  },
-];
-
-const ZOOM_LEVELS = [1, 2, 2.75];
-
 export default function PhotoCarousel({
-  photos = DEFAULT_PHOTOS,
+  photos = DEFAULT_CAR_PHOTOS,
   onSelectPhoto,
 }: PhotoCarouselProps) {
   const [activeIndex, setActiveIndex] = useState<number>(0);
   const [lightboxOpen, setLightboxOpen] = useState<boolean>(false);
+  const [isMounted, setIsMounted] = useState<boolean>(false);
   const [brokenIds, setBrokenIds] = useState<Record<string, boolean>>({});
   const [zoomLevel, setZoomLevel] = useState<number>(1);
   const [pan, setPan] = useState<{ x: number; y: number }>({ x: 0, y: 0 });
@@ -63,6 +36,10 @@ export default function PhotoCarousel({
 
   const total = photos.length;
   const currentPhoto = photos[activeIndex] ?? photos[0];
+
+  useEffect(() => {
+    setIsMounted(true);
+  }, []);
 
   const resetZoom = useCallback(() => {
     setZoomLevel(1);
@@ -114,8 +91,11 @@ export default function PhotoCarousel({
 
   const cycleZoom = useCallback(() => {
     setZoomLevel((prev) => {
-      const currentIdx = ZOOM_LEVELS.indexOf(prev);
-      const nextZoom = ZOOM_LEVELS[(currentIdx + 1) % ZOOM_LEVELS.length] ?? 1;
+      const currentIdx = PHOTO_ZOOM_LEVELS.indexOf(
+        prev as (typeof PHOTO_ZOOM_LEVELS)[number],
+      );
+      const nextZoom =
+        PHOTO_ZOOM_LEVELS[(currentIdx + 1) % PHOTO_ZOOM_LEVELS.length] ?? 1;
       if (nextZoom === 1) {
         setPan({ x: 0, y: 0 });
       }
@@ -296,16 +276,133 @@ export default function PhotoCarousel({
 
   if (!currentPhoto) return null;
 
+  const lightboxModal = lightboxOpen ? (
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-label={currentPhoto.alt}
+      onClick={handleBackdropClick}
+      className="fixed inset-0 z-[999] flex items-center justify-center bg-[#0a0a0c]/95 p-3 sm:p-4 backdrop-blur-md"
+    >
+      <div
+        onClick={(e) => e.stopPropagation()}
+        className="relative w-full max-w-4xl overflow-hidden rounded-3xl border border-white/15 bg-[#131317] shadow-2xl"
+      >
+        {/* Single-row header: tag + counter left, CERRAR right */}
+        <div className="flex items-center justify-between gap-2 border-b border-white/10 px-4 py-3 sm:px-5 sm:py-3.5">
+          <div className="flex min-w-0 items-center gap-2.5">
+            <span className="truncate rounded-full bg-[#e53935]/20 px-2.5 py-0.5 font-mono-tech text-xs font-semibold text-[#e53935]">
+              {currentPhoto.tag}
+            </span>
+            <span className="shrink-0 font-mono-tech text-xs text-[#9e9ea8]">
+              {activeIndex + 1} / {total}
+            </span>
+          </div>
+
+          <button
+            type="button"
+            onClick={closeLightbox}
+            aria-label="Cerrar vista ampliada"
+            className="shrink-0 rounded-lg border border-white/15 bg-[#1a1a20] px-3 py-1 font-mono-tech text-xs text-white hover:border-[#e53935] transition cursor-pointer"
+          >
+            CERRAR ✕
+          </button>
+        </div>
+
+        <div
+          ref={viewerRef}
+          onTouchStart={handleLightboxTouchStart}
+          onTouchMove={handleLightboxTouchMove}
+          onTouchEnd={handleLightboxTouchEnd}
+          className="relative flex h-[62vh] sm:h-[70vh] touch-none items-center justify-center overflow-hidden bg-[#0a0a0c]"
+        >
+          {!brokenIds[currentPhoto.id] ? (
+            <img
+              src={currentPhoto.src}
+              alt={currentPhoto.alt}
+              draggable={false}
+              onMouseDown={handleImageMouseDown}
+              onClick={handleImageClick}
+              style={{
+                transform: `translate3d(${pan.x}px, ${pan.y}px, 0) scale(${zoomLevel})`,
+              }}
+              className={`relative z-0 max-h-full max-w-full object-contain select-none ${
+                isDragging ? "" : "transition-transform duration-200"
+              } ${
+                zoomLevel > 1
+                  ? "cursor-grab active:cursor-grabbing"
+                  : "cursor-zoom-in"
+              }`}
+            />
+          ) : (
+            <div className="flex h-72 w-full flex-col items-center justify-center gap-2 p-6 text-center">
+              <p className="font-display text-3xl text-white">
+                {currentPhoto.alt}
+              </p>
+              <p className="text-sm text-[#9e9ea8]">{currentPhoto.caption}</p>
+            </div>
+          )}
+
+          {/* Overlay Zoom button: bottom-right of viewer so arrows stay clear */}
+          {!brokenIds[currentPhoto.id] && (
+            <button
+              type="button"
+              onClick={cycleZoom}
+              aria-label="Alternar zoom de imagen"
+              className={`absolute bottom-3 right-3 z-10 rounded-lg border px-3 py-1.5 font-mono-tech text-xs font-semibold backdrop-blur-md transition cursor-pointer ${
+                zoomLevel > 1
+                  ? "border-[#ffb74d] bg-[#ffb74d]/20 text-[#ffb74d]"
+                  : "border-white/15 bg-[#131317]/90 text-white hover:border-white/30"
+              }`}
+            >
+              ZOOM {zoomLevel}x
+            </button>
+          )}
+
+          {total > 1 && zoomLevel === 1 && (
+            <>
+              <button
+                type="button"
+                onClick={prevPhoto}
+                aria-label="Foto anterior"
+                className="absolute left-3 top-1/2 z-10 flex h-10 w-10 sm:h-11 sm:w-11 -translate-y-1/2 items-center justify-center rounded-full border border-white/20 bg-[#131317]/90 text-lg text-white hover:bg-[#e53935] transition cursor-pointer"
+              >
+                ‹
+              </button>
+              <button
+                type="button"
+                onClick={nextPhoto}
+                aria-label="Siguiente foto"
+                className="absolute right-3 top-1/2 z-10 flex h-10 w-10 sm:h-11 sm:w-11 -translate-y-1/2 items-center justify-center rounded-full border border-white/20 bg-[#131317]/90 text-lg text-white hover:bg-[#e53935] transition cursor-pointer"
+              >
+                ›
+              </button>
+            </>
+          )}
+        </div>
+
+        <div className="flex min-h-[4.75rem] flex-col justify-between gap-2.5 border-t border-white/10 px-4 py-3.5 text-xs text-[#f4f4f6] sm:min-h-[3.75rem] sm:px-5 sm:text-sm">
+          <span className="h-10 sm:h-5">{currentPhoto.caption}</span>
+          <span className="mt-auto font-mono-tech text-[11px] text-[#9e9ea8] sm:text-xs ">
+            {zoomLevel > 1
+              ? "Arrastrá para mover • Tocá ZOOM para volver a 1x"
+              : "Deslizá o usá ← / → • Tocá la foto para zoom"}
+          </span>
+        </div>
+      </div>
+    </div>
+  ) : null;
+
   return (
-    <div className="space-y-3">
+    <div className="relative z-0 space-y-3">
       {/* Main Stage */}
       <div
         onTouchStart={handleStageTouchStart}
         onTouchEnd={handleStageTouchEnd}
-        className="group relative aspect-4/3 w-full touch-pan-y overflow-hidden rounded-3xl border border-white/10 bg-[#131317] shadow-2xl"
+        className="group relative z-0 aspect-4/3 w-full touch-pan-y overflow-hidden rounded-3xl border border-white/10 bg-[#131317] shadow-2xl"
       >
         {/* Ambient Glow */}
-        <div className="pointer-events-none absolute -bottom-20 -left-20 h-56 w-56 rounded-full bg-[#e53935]/15 blur-3xl" />
+        <div className="pointer-events-none absolute -bottom-20 -left-20 z-0 h-56 w-56 rounded-full bg-[#e53935]/15 blur-3xl" />
 
         {!brokenIds[currentPhoto.id] ? (
           <img
@@ -314,12 +411,12 @@ export default function PhotoCarousel({
             draggable={false}
             onError={() => markBroken(currentPhoto.id)}
             onClick={openLightbox}
-            className="h-full w-full cursor-zoom-in object-cover transition-transform duration-500 group-hover:scale-[1.02]"
+            className="relative z-0 h-full w-full cursor-zoom-in object-cover transition-transform duration-500 group-hover:scale-[1.02]"
           />
         ) : (
           <div
             onClick={openLightbox}
-            className="flex h-full w-full cursor-pointer flex-col items-center justify-center gap-2 bg-linear-to-br from-[#1a1a20] via-[#131317] to-[#0a0a0c] p-6 text-center"
+            className="relative z-0 flex h-full w-full cursor-pointer flex-col items-center justify-center gap-2 bg-linear-to-br from-[#1a1a20] via-[#131317] to-[#0a0a0c] p-6 text-center"
           >
             <span className="rounded-full border border-[#ffb74d]/30 bg-[#ffb74d]/10 px-3 py-1 font-mono-tech text-xs text-[#ffb74d]">
               {currentPhoto.tag}
@@ -339,7 +436,7 @@ export default function PhotoCarousel({
         )}
 
         {/* Top Badges */}
-        <div className="pointer-events-none absolute inset-x-3.5 top-3.5 flex items-center justify-between gap-2">
+        <div className="pointer-events-none absolute inset-x-3.5 top-3.5 z-10 flex items-center justify-between gap-2">
           <span className="rounded-full border border-white/15 bg-[#0a0a0c]/80 px-3 py-1 text-xs font-semibold text-white backdrop-blur-md">
             {currentPhoto.tag}
           </span>
@@ -355,7 +452,7 @@ export default function PhotoCarousel({
               type="button"
               onClick={prevPhoto}
               aria-label="Foto anterior"
-              className="absolute left-3 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-white/15 bg-[#0a0a0c]/80 text-white backdrop-blur-md transition hover:border-[#e53935] hover:bg-[#e53935] cursor-pointer"
+              className="absolute left-3 top-1/2 z-10 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-white/15 bg-[#0a0a0c]/80 text-white backdrop-blur-md transition hover:border-[#e53935] hover:bg-[#e53935] cursor-pointer"
             >
               ‹
             </button>
@@ -363,7 +460,7 @@ export default function PhotoCarousel({
               type="button"
               onClick={nextPhoto}
               aria-label="Siguiente foto"
-              className="absolute right-3 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-white/15 bg-[#0a0a0c]/80 text-white backdrop-blur-md transition hover:border-[#e53935] hover:bg-[#e53935] cursor-pointer"
+              className="absolute right-3 top-1/2 z-10 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-white/15 bg-[#0a0a0c]/80 text-white backdrop-blur-md transition hover:border-[#e53935] hover:bg-[#e53935] cursor-pointer"
             >
               ›
             </button>
@@ -371,15 +468,12 @@ export default function PhotoCarousel({
         )}
 
         {/* Bottom Caption Bar */}
-        <div className="flex items-end justify-between gap-3 bg-linear-to-t from-[#0a0a0c] via-[#0a0a0c]/75 to-transparent px-4 pb-3.5 pt-10">
-          <p className="text-xs sm:text-sm font-medium text-[#f4f4f6]">
-            {currentPhoto.caption}
-          </p>
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 z-10 flex justify-end px-3.5 pb-3.5">
           <button
             type="button"
             onClick={openLightbox}
             aria-label="Ampliar foto"
-            className="shrink-0 rounded-lg border border-white/15 bg-[#131317]/90 px-2.5 py-1 font-mono-tech text-[11px] text-[#9e9ea8] hover:border-white/30 hover:text-white transition cursor-pointer"
+            className="pointer-events-auto shrink-0 rounded-lg border border-white/15 bg-[#131317]/90 px-2.5 py-1 font-mono-tech text-[11px] text-[#9e9ea8] backdrop-blur-md hover:border-white/30 hover:text-white transition cursor-pointer"
           >
             AMPLIAR ⤢
           </button>
@@ -427,124 +521,10 @@ export default function PhotoCarousel({
         </div>
       )}
 
-      {/* Lightbox Modal */}
-      {lightboxOpen && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-label={currentPhoto.alt}
-          onClick={handleBackdropClick}
-          className="fixed inset-0 z-50 flex items-center justify-center bg-[#0a0a0c]/95 p-3 sm:p-4 backdrop-blur-md"
-        >
-          <div
-            onClick={(e) => e.stopPropagation()}
-            className="relative w-full max-w-4xl overflow-hidden rounded-3xl border border-white/15 bg-[#131317] shadow-2xl"
-          >
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 px-4 py-3 sm:px-5 sm:py-3.5">
-              <div className="flex items-center gap-2.5">
-                <span className="rounded-full bg-[#e53935]/20 px-2.5 py-0.5 font-mono-tech text-xs font-semibold text-[#e53935]">
-                  {currentPhoto.tag}
-                </span>
-                <span className="font-mono-tech text-xs text-[#9e9ea8]">
-                  {activeIndex + 1} / {total}
-                </span>
-              </div>
-
-              <div className="flex items-center gap-2">
-                {!brokenIds[currentPhoto.id] && (
-                  <button
-                    type="button"
-                    onClick={cycleZoom}
-                    aria-label="Alternar zoom de imagen"
-                    className={`rounded-lg border px-3 py-1 font-mono-tech text-xs font-semibold transition cursor-pointer ${
-                      zoomLevel > 1
-                        ? "border-[#ffb74d] bg-[#ffb74d]/20 text-[#ffb74d]"
-                        : "border-white/15 bg-[#1a1a20] text-white hover:border-white/30"
-                    }`}
-                  >
-                    ZOOM {zoomLevel}x
-                  </button>
-                )}
-                <button
-                  type="button"
-                  onClick={closeLightbox}
-                  aria-label="Cerrar vista ampliada"
-                  className="rounded-lg border border-white/15 bg-[#1a1a20] px-3 py-1 font-mono-tech text-xs text-white hover:border-[#e53935] transition cursor-pointer"
-                >
-                  CERRAR ✕
-                </button>
-              </div>
-            </div>
-
-            <div
-              ref={viewerRef}
-              onTouchStart={handleLightboxTouchStart}
-              onTouchMove={handleLightboxTouchMove}
-              onTouchEnd={handleLightboxTouchEnd}
-              className="relative flex h-[62vh] sm:h-[70vh] touch-none items-center justify-center overflow-hidden bg-[#0a0a0c]"
-            >
-              {!brokenIds[currentPhoto.id] ? (
-                <img
-                  src={currentPhoto.src}
-                  alt={currentPhoto.alt}
-                  draggable={false}
-                  onMouseDown={handleImageMouseDown}
-                  onClick={handleImageClick}
-                  style={{
-                    transform: `translate3d(${pan.x}px, ${pan.y}px, 0) scale(${zoomLevel})`,
-                  }}
-                  className={`max-h-full max-w-full object-contain select-none ${
-                    isDragging ? "" : "transition-transform duration-200"
-                  } ${
-                    zoomLevel > 1
-                      ? "cursor-grab active:cursor-grabbing"
-                      : "cursor-zoom-in"
-                  }`}
-                />
-              ) : (
-                <div className="flex h-72 w-full flex-col items-center justify-center gap-2 p-6 text-center">
-                  <p className="font-display text-3xl text-white">
-                    {currentPhoto.alt}
-                  </p>
-                  <p className="text-sm text-[#9e9ea8]">
-                    {currentPhoto.caption}
-                  </p>
-                </div>
-              )}
-
-              {total > 1 && zoomLevel === 1 && (
-                <>
-                  <button
-                    type="button"
-                    onClick={prevPhoto}
-                    aria-label="Foto anterior"
-                    className="absolute left-3 top-1/2 flex h-10 w-10 sm:h-11 sm:w-11 -translate-y-1/2 items-center justify-center rounded-full border border-white/20 bg-[#131317]/90 text-lg text-white hover:bg-[#e53935] transition cursor-pointer"
-                  >
-                    ‹
-                  </button>
-                  <button
-                    type="button"
-                    onClick={nextPhoto}
-                    aria-label="Siguiente foto"
-                    className="absolute right-3 top-1/2 flex h-10 w-10 sm:h-11 sm:w-11 -translate-y-1/2 items-center justify-center rounded-full border border-white/20 bg-[#131317]/90 text-lg text-white hover:bg-[#e53935] transition cursor-pointer"
-                  >
-                    ›
-                  </button>
-                </>
-              )}
-            </div>
-
-            <div className="flex flex-wrap items-center justify-between gap-2 border-t border-white/10 px-4 py-3 sm:px-5 sm:py-3.5 text-xs sm:text-sm text-[#f4f4f6]">
-              <span>{currentPhoto.caption}</span>
-              <span className="font-mono-tech text-[11px] sm:text-xs text-[#9e9ea8]">
-                {zoomLevel > 1
-                  ? "Arrastrá para mover • Tocá ZOOM para volver a 1x"
-                  : "Deslizá o usá ← / → • Tocá la foto para zoom"}
-              </span>
-            </div>
-          </div>
-        </div>
-      )}
+      {/* Lightbox Modal (portaled to body to escape parent stacking contexts) */}
+      {isMounted && lightboxModal
+        ? createPortal(lightboxModal, document.body)
+        : null}
     </div>
   );
 }

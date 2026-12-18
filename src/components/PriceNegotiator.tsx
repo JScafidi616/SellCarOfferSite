@@ -1,6 +1,9 @@
 import React, { useState, useMemo } from "react";
+import type { PriceNegotiatorConfig } from "../types/negotiator";
+import { DEFAULT_PRICE_NEGOTIATOR_CONFIG } from "../data/priceNegotiator";
 
 interface PriceNegotiatorProps {
+  config?: PriceNegotiatorConfig;
   basePrice?: number;
   minPrice?: number;
   maxPrice?: number;
@@ -10,162 +13,184 @@ interface PriceNegotiatorProps {
 }
 
 export default function PriceNegotiator({
-  basePrice = 3600000,
-  minPrice = 3000000,
-  maxPrice = 3600000,
-  step = 25000,
-  phoneNumber = "50683583707",
+  config = DEFAULT_PRICE_NEGOTIATOR_CONFIG,
+  basePrice = config.basePrice,
+  minPrice = config.minPrice,
+  maxPrice = config.maxPrice,
+  step = config.step,
+  phoneNumber = config.phoneNumber,
   onOfferChange,
 }: PriceNegotiatorProps) {
-  const [offer, setOffer] = useState<number>(3450000);
+  const [offer, setOffer] = useState<number>(config.initialOffer);
 
-  const formattedOffer = useMemo(() => {
-    return "₡" + offer.toLocaleString("es-CR");
-  }, [offer]);
+  const formattedOffer = useMemo(
+    () => `₡${offer.toLocaleString("es-CR")}`,
+    [offer],
+  );
+
+  const progressPercent = useMemo(() => {
+    if (maxPrice <= minPrice) return 100;
+    const clamped = Math.min(maxPrice, Math.max(minPrice, offer));
+    return ((clamped - minPrice) / (maxPrice - minPrice)) * 100;
+  }, [offer, minPrice, maxPrice]);
+
+  const diffFromBase = basePrice - offer;
 
   const feedback = useMemo(() => {
-    if (offer >= basePrice) {
-      return {
-        label: "🔥 ¡Perfecto, trato cerrado al instante, Hablemos!.",
-        badgeClass: "bg-emerald-500/20 text-emerald-300 border-emerald-500/30",
-        emoji: "🤝",
-      };
-    }
-    if (offer >= 3400000) {
-      return {
-        label: "⚡ Muy buena oferta — ¡Hablemos hoy mismo para cerrar!",
-        badgeClass: "bg-amber-500/20 text-amber-300 border-amber-500/30",
-        emoji: "💬",
-      };
-    }
-    if (offer >= 3200000) {
-      return {
-        label: "🤔 Oferta considerable, si es pago de contado rápido.",
-        badgeClass: "bg-orange-500/20 text-orange-300 border-orange-500/30",
-        emoji: "⏱️",
-      };
-    }
-    return {
-      label: "😬 Un poco bajo para lo que incluye, pero hablemoslo.",
-      badgeClass: "bg-red-500/20 text-red-300 border-red-500/30",
-      emoji: "📉",
-    };
-  }, [offer, basePrice]);
+    const sorted = [...config.feedbackTiers].sort(
+      (a, b) => b.minAmount - a.minAmount,
+    );
+    return (
+      sorted.find((tier) => offer >= tier.minAmount) ??
+      sorted[sorted.length - 1]
+    );
+  }, [offer, config.feedbackTiers]);
 
   const whatsappUrl = useMemo(() => {
     const message = encodeURIComponent(
-      `¡Hola, Vi el anuncio del Kia Rio y me Interesa!. Mi oferta seria es de ${formattedOffer} con traspaso incluido. ¿Cuándo podemos verlo?`,
+      `¡Hola! Vi el anuncio del Kia Rio y me interesa. Mi oferta seria es de ${formattedOffer} con traspaso incluido. ¿Cuándo podemos verlo?`,
     );
     return `https://wa.me/${phoneNumber}?text=${message}`;
   }, [formattedOffer, phoneNumber]);
 
-  const handleSliderChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const val = Number(e.target.value);
-    setOffer(val);
-    onOfferChange?.(val);
+  const updateOffer = (value: number) => {
+    const clamped = Math.min(maxPrice, Math.max(minPrice, value));
+    setOffer(clamped);
+    onOfferChange?.(clamped);
   };
 
-  const quickPresets = [3250000, 3400000, 3500000, 3600000];
-
   return (
-    <>
-      <div className="relative overflow-hidden rounded-3xl border border-white/10 bg-[#131317] p-5 sm:p-8 shadow-2xl">
-        {/* Subtle Dual Ambient Glow */}
-        <div className="pointer-events-none absolute -top-24 -left-24 h-60 w-60 rounded-full bg-[#ffb74d]/10 blur-3xl" />
-        <div className="pointer-events-none absolute -bottom-24 -right-24 h-64 w-64 rounded-full bg-[#e53935]/15 blur-3xl" />
+    <div className="relative min-w-0 overflow-hidden rounded-3xl border border-white/10 bg-[#131317] p-4 sm:p-8 shadow-2xl">
+      {/* Subtle Dual Ambient Glow */}
+      <div className="pointer-events-none absolute -top-24 -left-24 h-60 w-60 rounded-full bg-[#ffb74d]/10 blur-3xl" />
+      <div className="pointer-events-none absolute -bottom-24 -right-24 h-64 w-64 rounded-full bg-[#e53935]/15 blur-3xl" />
 
-        <div className="relative z-10 space-y-6">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div>
-              <h2 className="font-display mt-2 text-3xl sm:text-4xl tracking-wide text-white">
-                HAZ TU OFERTA DE COMPRA
-              </h2>
-              <span className="inline-flex items-center gap-2 rounded-full border border-[#ffb74d]/30 bg-[#ffb74d]/10 px-3 py-1 text-xs font-semibold uppercase tracking-wider text-[#ffb74d]">
-                💸 Negociacion directa con el vendedor
-              </span>
-            </div>
+      <div className="relative z-10 min-w-0 space-y-5 sm:space-y-6">
+        {/* Header */}
+        <div className="flex min-w-0 flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+          <div className="min-w-0">
+            <span className="inline-flex items-center gap-2 rounded-full border border-[#ffb74d]/30 bg-[#ffb74d]/10 px-3 py-1 text-[11px] font-semibold uppercase tracking-wider text-[#ffb74d]">
+              {config.badgeText}
+            </span>
+            <h2 className="font-display mt-2 text-3xl sm:text-4xl tracking-wide text-white">
+              {config.heading}
+            </h2>
+          </div>
 
-            <div className="text-right">
-              <span className="block text-xs uppercase tracking-wider text-[#9e9ea8]">
-                Precio Base
+          <div className="flex items-center justify-between gap-3 rounded-2xl border border-white/10 bg-[#0a0a0c]/70 px-3.5 py-2 sm:block sm:rounded-none sm:border-0 sm:bg-transparent sm:px-0 sm:py-0 sm:text-right">
+            <span className="text-[11px] uppercase tracking-wider text-[#9e9ea8] sm:block">
+              {config.priceLabel}
+            </span>
+            <div className="flex items-baseline gap-2 sm:justify-end">
+              <span className="font-mono-tech text-sm sm:text-base font-bold text-[#9e9ea8] line-through">
+                ₡{config.previousPrice.toLocaleString("es-CR")}
               </span>
-              <span className="font-mono-tech text-lg font-bold text-[#9e9ea8] line-through">
-                ₡3.850.000
-              </span>
-              <span className="font-mono-tech ml-2 text-xl font-bold text-[#00e676]">
+              <span className="font-mono-tech text-lg sm:text-xl font-bold text-[#00e676]">
                 ₡{basePrice.toLocaleString("es-CR")}
               </span>
             </div>
           </div>
+        </div>
 
-          {/* Live Offer Display */}
-          <div className="rounded-2xl border border-white/10 bg-[#0a0a0c]/90 p-5 text-center">
-            <p className="text-xs font-medium uppercase tracking-widest text-[#9e9ea8]">
-              Tu Propuesta de Compra
-            </p>
-            <div className="font-mono-tech my-2 text-4xl sm:text-5xl font-bold tracking-tight text-white">
+        {/* Mobile-First Stack -> Desktop 12-Col Split */}
+        <div className="grid min-w-0 grid-cols-1 gap-4 lg:grid-cols-12 lg:items-stretch lg:gap-6">
+          {/* Live Offer Readout */}
+          <div className="flex min-w-0 flex-col justify-between rounded-2xl border border-white/10 bg-[#0a0a0c]/90 p-5 sm:p-6 text-center lg:col-span-7">
+            <div className="flex items-center justify-between gap-2 text-[11px] font-medium uppercase tracking-widest text-[#9e9ea8]">
+              <span>Tu Propuesta</span>
+              <span className="font-mono-tech rounded-md border border-white/10 bg-[#131317] px-2 py-0.5 text-[10px] text-[#ffb74d]">
+                {diffFromBase <= 0
+                  ? "Precio base"
+                  : `-₡${diffFromBase.toLocaleString("es-CR")}`}
+              </span>
+            </div>
+
+            <div className="font-mono-tech my-3 text-4xl sm:text-5xl font-bold tracking-tight text-white">
               {formattedOffer}
             </div>
+
             <div
-              className={`mt-3 inline-flex items-center gap-2 rounded-xl border px-3.5 py-1.5 text-xs sm:text-sm font-medium transition-colors ${feedback.badgeClass}`}
+              className={`mx-auto inline-flex max-w-full items-center gap-2 rounded-xl border px-3.5 py-2 text-xs sm:text-sm font-medium transition-colors ${feedback.badgeClass}`}
             >
-              <span>{feedback.label}</span>
+              <span className="break-words">{feedback.label}</span>
             </div>
           </div>
 
-          {/* Range Slider */}
-          <div className="space-y-2">
-            <div className="flex justify-between font-mono-tech text-xs text-[#9e9ea8]">
-              <span>₡{(minPrice / 1000000).toFixed(1)}M</span>
-              <span>Desliza para ajustar</span>
-              <span>₡{(maxPrice / 1000000).toFixed(1)}M</span>
+          {/* Controls + WhatsApp CTA */}
+          <div className="flex min-w-0 flex-col justify-between gap-4 lg:col-span-5">
+            <div className="space-y-4 rounded-2xl border border-white/10 bg-[#0a0a0c]/60 p-4">
+              {/* Range Slider with Visible Thumb Dot */}
+              <div className="space-y-2.5">
+                <div className="flex justify-between font-mono-tech text-[11px] text-[#9e9ea8]">
+                  <span>₡{(minPrice / 1000000).toFixed(1)}M</span>
+                  <span>Desliza para ajustar</span>
+                  <span>₡{(maxPrice / 1000000).toFixed(1)}M</span>
+                </div>
+
+                <div className="relative flex h-7 items-center">
+                  {/* Track */}
+                  <div className="h-2 w-full overflow-hidden rounded-full bg-[#1a1a20]">
+                    <div
+                      className="h-full rounded-full bg-gradient-to-r from-[#ffb74d] to-[#00e676] transition-[width] duration-100"
+                      style={{ width: `${progressPercent}%` }}
+                    />
+                  </div>
+
+                  {/* Visible Draggable Dot */}
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute top-1/2 h-5 w-5 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-[#0a0a0c] bg-[#00e676] shadow-[0_0_0_3px_rgba(0,230,118,0.25),0_2px_8px_rgba(0,0,0,0.6)] transition-[left] duration-100"
+                    style={{ left: `${progressPercent}%` }}
+                  />
+
+                  {/* Accessible Native Range Input */}
+                  <input
+                    type="range"
+                    min={minPrice}
+                    max={maxPrice}
+                    step={step}
+                    value={offer}
+                    onChange={(e) => updateOffer(Number(e.target.value))}
+                    aria-label="Seleccionar oferta en colones"
+                    className="absolute inset-0 h-full w-full cursor-pointer opacity-0"
+                  />
+                </div>
+              </div>
+
+              {/* Quick Preset Chips */}
+              <div className="grid grid-cols-2 gap-2">
+                {config.quickPresets.map((preset) => {
+                  const isSelected = offer === preset;
+                  return (
+                    <button
+                      key={preset}
+                      type="button"
+                      onClick={() => updateOffer(preset)}
+                      className={`font-mono-tech min-h-[44px] rounded-xl border px-3 py-2 text-xs sm:text-sm font-semibold transition-all cursor-pointer ${
+                        isSelected
+                          ? "border-[#e53935] bg-[#e53935]/20 text-white shadow-[0_0_15px_rgba(229,57,53,0.3)]"
+                          : "border-white/10 bg-[#1a1a20] text-[#9e9ea8] hover:border-white/25 hover:text-white"
+                      }`}
+                    >
+                      ₡{(preset / 1000000).toFixed(2)}M
+                    </button>
+                  );
+                })}
+              </div>
             </div>
-            <input
-              type="range"
-              min={minPrice}
-              max={maxPrice}
-              step={step}
-              value={offer}
-              onChange={handleSliderChange}
-              aria-label="Seleccionar oferta en colones"
-            />
-          </div>
 
-          {/* Quick Preset Chips */}
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-            {quickPresets.map((preset) => {
-              const isSelected = offer === preset;
-              return (
-                <button
-                  key={preset}
-                  type="button"
-                  onClick={() => {
-                    setOffer(preset);
-                    onOfferChange?.(preset);
-                  }}
-                  className={`font-mono-tech rounded-xl border px-3 py-2 text-xs sm:text-sm font-semibold transition-all cursor-pointer ${
-                    isSelected
-                      ? "border-[#e53935] bg-[#e53935]/20 text-white shadow-[0_0_15px_rgba(229,57,53,0.3)]"
-                      : "border-white/10 bg-[#1a1a20] text-[#9e9ea8] hover:border-white/25 hover:text-white"
-                  }`}
-                >
-                  ₡{(preset / 1000000).toFixed(2)}M
-                </button>
-              );
-            })}
+            {/* Direct WhatsApp Action */}
+            <a
+              href={whatsappUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="wa-pulse flex min-h-[54px] w-full items-center justify-center gap-3 rounded-2xl bg-[#25D366] px-5 py-4 text-center text-sm sm:text-base font-bold text-[#0a0a0c] transition-transform hover:bg-[#00e676] hover:scale-[1.01] active:scale-[0.99]"
+            >
+              <span>{config.ctaLabel}</span>
+            </a>
           </div>
-
-          {/* Direct WhatsApp Action */}
-          <a
-            href={whatsappUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="wa-pulse flex w-full items-center justify-center gap-3 rounded-2xl bg-[#25D366] px-6 py-4 text-center text-base sm:text-lg font-bold text-[#0a0a0c] transition-transform hover:scale-[1.01] active:scale-[0.99]"
-          >
-            <span>Enviar Oferta al WhatsApp</span>
-          </a>
         </div>
       </div>
-    </>
+    </div>
   );
 }
