@@ -8,31 +8,10 @@ import QuickActionsSection from '../components/actions/QuickActionsSection.astro
 ---
 
 <BaseLayout>
-	<!-- Top Urgency & Contact Bar -->
-	<header class='sticky top-0 z-50 border-b border-white/10 bg-[#0a0a0c]/90 backdrop-blur-md'>
-		<div class='mx-auto flex w-full max-w-6xl min-w-0 items-center justify-between gap-2 px-3 py-2 sm:px-6 sm:py-3'>
-			<div class='flex min-w-0 items-center gap-2 sm:gap-3'>
-				<span class='inline-block h-2 w-2 shrink-0 rounded-full bg-[#e53935] animate-ping'></span>
-				<span class='font-display truncate text-base sm:text-2xl tracking-wider text-white'>
-					Oportunidad <span class='text-[#e53935]'>Única</span>
-				</span>
-			</div>
-
-			<a
-				href='https://wa.me/50683583707?text=%C2%A1Hola!%20Me%20interesa%20ver%20el%20Kia%20Rio%20Hatchback%202013.'
-				target='_blank'
-				rel='noopener noreferrer'
-				class='shrink-0 rounded-lg bg-[#25D366] px-2.5 py-1.5 text-[11px] sm:text-xs font-bold text-[#0a0a0c] hover:bg-[#00ff0d] transition'
-			>
-				WhatsApp
-			</a>
-		</div>
-	</header>
-
 	<main class='mx-auto flex w-full max-w-6xl min-w-0 flex-col gap-5 sm:gap-12 px-3 py-3 sm:px-6 sm:py-6 mb-8'>
 		<!-- Hero Section: Contained above-the-fold mobile hierarchy -->
 		<HeroSection>
-			<PhotoCarousel slot='mobile-gallery' client:visible />
+			<PhotoCarousel slot='mobile-gallery' client:load />
 			<PhotoCarousel slot='desktop-gallery' client:visible />
 		</HeroSection>
 
@@ -40,36 +19,9 @@ import QuickActionsSection from '../components/actions/QuickActionsSection.astro
 		<QuickActionsSection />
 
 		<!-- Detailed Specs Filter Tabs -->
-		<section
-			id='specs-tabs'
-			aria-labelledby='specs-tabs-section-heading'
-			class='min-w-0 overflow-hidden scroll-mt-16 sm:scroll-mt-20 relative'
-		>
-			<SpecsTabs client:visible />
-		</section>
+		<SpecsTabs client:visible />
 
 		<!-- Price Negotiator Section -->
-		<section
-			id='negociar'
-			aria-label='Negociador de precio y oferta por WhatsApp'
-			class='min-w-0 overflow-hidden scroll-mt-16 sm:scroll-mt-20 relative'
-		>
-			<PriceNegotiator client:load />
-		</section>
+		<PriceNegotiator client:visible />
 	</main>
-
-	<footer class='border-t border-white/10 py-5 sm:py-8 px-4 text-center text-xs text-[#9e9ea8] space-y-1.5'>
-		<p>Kia Rio Hatchback 2013 • Venta Directa • Tel/WhatsApp: 8358-3707</p>
-		<p>
-			Website desarrollado por{' '}
-			<a
-				href='https://github.com/JScafidi616'
-				target='_blank'
-				rel='noopener noreferrer'
-				class='font-semibold text-[#f4f4f6] underline decoration-white/25 underline-offset-4 hover:text-[#ffb74d] hover:decoration-[#ffb74d] transition'
-			>
-				Joseph Scafidi
-			</a>
-		</p>
-	</footer>
 </BaseLayout>
