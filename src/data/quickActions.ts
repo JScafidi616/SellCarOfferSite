@@ -13,7 +13,7 @@ export const QUICK_ACTIONS_CONFIG: QuickActionsConfig = {
   actions: [
     {
       id: "view-specs",
-      label: "Ver Detalles",
+      label: "Ficha técnica",
       sublabel: "Ficha técnica",
       href: "#specs-tabs",
       kind: "navigation",
@@ -21,7 +21,7 @@ export const QUICK_ACTIONS_CONFIG: QuickActionsConfig = {
     },
     {
       id: "negotiate-price",
-      label: "Negociar Precio",
+      label: "Negociar precio",
       sublabel: "₡3.6M negociable",
       href: "#negociar",
       kind: "navigation",
@@ -29,7 +29,7 @@ export const QUICK_ACTIONS_CONFIG: QuickActionsConfig = {
     },
     {
       id: "direct-call",
-      label: "Llamar",
+      label: `Llamar ${PHONE_DISPLAY}`,
       sublabel: PHONE_DISPLAY,
       href: `tel:${PHONE_RAW}`,
       kind: "contact",
@@ -38,7 +38,7 @@ export const QUICK_ACTIONS_CONFIG: QuickActionsConfig = {
     },
     {
       id: "whatsapp-chat",
-      label: "WhatsApp",
+      label: "Chat WhatsApp",
       sublabel: "Respuesta rápida",
       href: `https://wa.me/50683583707?text=${WHATSAPP_MESSAGE}`,
       kind: "contact",
