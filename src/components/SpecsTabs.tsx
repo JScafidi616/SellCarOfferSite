@@ -94,112 +94,118 @@ export default function SpecsTabs({
   };
 
   return (
-    <div className="relative min-w-0 overflow-hidden rounded-3xl border border-white/10 bg-[#131317] p-4 sm:p-8 shadow-2xl">
-      <div className="pointer-events-none absolute -top-24 -left-24 h-60 w-60 rounded-full bg-[#ffb74d]/10 blur-3xl" />
+    <section
+      id="specs-tabs"
+      aria-labelledby="specs-tabs-section-heading"
+      className="min-w-0 overflow-hidden scroll-mt-16 sm:scroll-mt-20 relative"
+    >
+      <div className="relative min-w-0 overflow-hidden rounded-3xl border border-white/10 bg-[#131317] p-4 sm:p-8 shadow-2xl">
+        <div className="pointer-events-none absolute -top-24 -left-24 h-60 w-60 rounded-full bg-[#ffb74d]/10 blur-3xl" />
 
-      <div className="relative z-10 min-w-0 space-y-5 sm:space-y-6">
-        <div className="flex min-w-0 flex-col justify-between gap-3.5 sm:flex-row sm:items-end">
-          <div className="min-w-0">
-            <span className="inline-flex items-center gap-2 rounded-full border border-[#e53935]/30 bg-[#e53935]/10 px-3 py-1 text-xs font-semibold uppercase tracking-wider text-[#e53935]">
-              🔧 Ficha Técnica
-            </span>
-            <h2
-              id="specs-tabs-section-heading"
-              className="font-display mt-2 text-3xl sm:text-4xl tracking-wide text-white"
-            >
-              DETALLES DEL VEHÍCULO
-            </h2>
-          </div>
-
-          {/* Simple Tabs (Includes "Todos") */}
-          <div
-            role="tablist"
-            aria-label="Categorías de especificaciones"
-            className="flex w-full min-w-0 items-center gap-1 rounded-2xl border border-white/10 bg-[#0a0a0c] p-1 sm:inline-flex sm:w-auto sm:gap-1.5 sm:p-1.5"
-          >
-            {SPEC_TABS.map((tab) => {
-              const isSelected = activeTab === tab.id;
-              return (
-                <button
-                  key={tab.id}
-                  type="button"
-                  role="tab"
-                  aria-selected={isSelected}
-                  onClick={() => handleSelectTab(tab.id)}
-                  className={`flex-auto sm:flex-initial min-w-0 rounded-xl px-1.5 py-2 text-[11px] sm:px-3.5 sm:text-sm font-semibold transition-all cursor-pointer whitespace-nowrap text-center ${
-                    isSelected
-                      ? "bg-[#e53935] text-white shadow-[0_0_15px_rgba(229,57,53,0.35)]"
-                      : "text-[#9e9ea8] hover:bg-[#1a1a20] hover:text-white"
-                  }`}
-                >
-                  {tab.label}
-                </button>
-              );
-            })}
-          </div>
-        </div>
-
-        {/* Mobile View: Uniform 150px minimum height per card */}
-        <div
-          onTouchStart={() => setPausedMobile(true)}
-          onTouchEnd={() => setPausedMobile(false)}
-          className="sm:hidden"
-        >
-          {filteredSpecs.length > 2 ? (
-            <>
-              <div className="relative h-[324px] overflow-hidden rounded-2xl">
-                <div
-                  ref={trackRef}
-                  className="flex flex-col gap-3 will-change-transform"
-                >
-                  {[...filteredSpecs, ...filteredSpecs].map((item, idx) => (
-                    <div
-                      key={`${item.id}-${idx}`}
-                      className="min-h-[150px] shrink-0"
-                    >
-                      <SpecCard item={item} />
-                    </div>
-                  ))}
-                </div>
-                <div className="pointer-events-none absolute inset-x-0 top-0 h-5 bg-gradient-to-b from-[#131317] to-transparent" />
-                <div className="pointer-events-none absolute inset-x-0 bottom-0 h-6 bg-gradient-to-t from-[#131317] to-transparent" />
-              </div>
-
-              <div className="mt-2 flex min-h-6 items-center justify-between px-1 text-[11px] text-[#9e9ea8]">
-                <span>
-                  {pausedMobile || prefersReducedMotion
-                    ? "Desplazamiento pausado"
-                    : "Desplazamiento lento • Tocá para pausar"}
-                </span>
-                {!prefersReducedMotion && (
-                  <button
-                    type="button"
-                    onClick={() => setPausedMobile((prev) => !prev)}
-                    className="font-mono-tech rounded-md border border-white/10 bg-[#0a0a0c] px-2 py-0.5 text-[10px] uppercase text-[#ffb74d] cursor-pointer"
-                  >
-                    {pausedMobile ? "Reanudar" : "Pausar"}
-                  </button>
-                )}
-              </div>
-            </>
-          ) : (
-            <div className="grid auto-rows-fr grid-cols-1 gap-3">
-              {filteredSpecs.map((item) => (
-                <SpecCard key={item.id} item={item} />
-              ))}
+        <div className="relative z-10 min-w-0 space-y-5 sm:space-y-6">
+          <div className="flex min-w-0 flex-col justify-between gap-3.5 sm:flex-row sm:items-end">
+            <div className="min-w-0">
+              <span className="inline-flex items-center gap-2 rounded-full border border-[#e53935]/30 bg-[#e53935]/10 px-3 py-1 text-xs font-semibold uppercase tracking-wider text-[#e53935]">
+                🔧 Ficha Técnica
+              </span>
+              <h2
+                id="specs-tabs-section-heading"
+                className="font-display mt-2 text-3xl sm:text-4xl tracking-wide text-white"
+              >
+                DETALLES DEL VEHÍCULO
+              </h2>
             </div>
-          )}
-        </div>
 
-        {/* Desktop View: Equal row heights with min-h-[150px] and no max-height */}
-        <div
-          className={`hidden sm:grid auto-rows-fr w-full min-w-0 ${desktopLayoutClass} gap-3.5`}
-        >
-          {filteredSpecs.map((item) => (
-            <SpecCard key={item.id} item={item} />
-          ))}
+            {/* Simple Tabs (Includes "Todos") */}
+            <div
+              role="tablist"
+              aria-label="Categorías de especificaciones"
+              className="flex w-full min-w-0 items-center gap-1 rounded-2xl border border-white/10 bg-[#0a0a0c] p-1 sm:inline-flex sm:w-auto sm:gap-1.5 sm:p-1.5"
+            >
+              {SPEC_TABS.map((tab) => {
+                const isSelected = activeTab === tab.id;
+                return (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={isSelected}
+                    onClick={() => handleSelectTab(tab.id)}
+                    className={`flex-auto sm:flex-initial min-w-0 rounded-xl px-1.5 py-2 text-[11px] sm:px-3.5 sm:text-sm font-semibold transition-all cursor-pointer whitespace-nowrap text-center ${
+                      isSelected
+                        ? "bg-[#e53935] text-white shadow-[0_0_15px_rgba(229,57,53,0.35)]"
+                        : "text-[#9e9ea8] hover:bg-[#1a1a20] hover:text-white"
+                    }`}
+                  >
+                    {tab.label}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Mobile View: Uniform 150px minimum height per card */}
+          <div
+            onTouchStart={() => setPausedMobile(true)}
+            onTouchEnd={() => setPausedMobile(false)}
+            className="sm:hidden"
+          >
+            {filteredSpecs.length > 2 ? (
+              <>
+                <div className="relative h-[324px] overflow-hidden rounded-2xl">
+                  <div
+                    ref={trackRef}
+                    className="flex flex-col gap-3 will-change-transform"
+                  >
+                    {[...filteredSpecs, ...filteredSpecs].map((item, idx) => (
+                      <div
+                        key={`${item.id}-${idx}`}
+                        className="min-h-[150px] shrink-0"
+                      >
+                        <SpecCard item={item} />
+                      </div>
+                    ))}
+                  </div>
+                  <div className="pointer-events-none absolute inset-x-0 top-0 h-5 bg-gradient-to-b from-[#131317] to-transparent" />
+                  <div className="pointer-events-none absolute inset-x-0 bottom-0 h-6 bg-gradient-to-t from-[#131317] to-transparent" />
+                </div>
+
+                <div className="mt-2 flex min-h-6 items-center justify-between px-1 text-[11px] text-[#9e9ea8]">
+                  <span>
+                    {pausedMobile || prefersReducedMotion
+                      ? "Desplazamiento pausado"
+                      : "Desplazamiento lento • Tocá para pausar"}
+                  </span>
+                  {!prefersReducedMotion && (
+                    <button
+                      type="button"
+                      onClick={() => setPausedMobile((prev) => !prev)}
+                      className="font-mono-tech rounded-md border border-white/10 bg-[#0a0a0c] px-2 py-0.5 text-[10px] uppercase text-[#ffb74d] cursor-pointer"
+                    >
+                      {pausedMobile ? "Reanudar" : "Pausar"}
+                    </button>
+                  )}
+                </div>
+              </>
+            ) : (
+              <div className="grid auto-rows-fr grid-cols-1 gap-3">
+                {filteredSpecs.map((item) => (
+                  <SpecCard key={item.id} item={item} />
+                ))}
+              </div>
+            )}
+          </div>
+
+          {/* Desktop View: Equal row heights with min-h-[150px] and no max-height */}
+          <div
+            className={`hidden sm:grid auto-rows-fr w-full min-w-0 ${desktopLayoutClass} gap-3.5`}
+          >
+            {filteredSpecs.map((item) => (
+              <SpecCard key={item.id} item={item} />
+            ))}
+          </div>
         </div>
       </div>
-    </div>
+    </section>
   );
 }
