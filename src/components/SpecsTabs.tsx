@@ -1,4 +1,10 @@
-import React, { useState, useMemo, useEffect, useRef } from "react";
+import React, {
+  useState,
+  useMemo,
+  useEffect,
+  useRef,
+  useCallback,
+} from "react";
 import type { CarSpecItem, SpecTab } from "../types/specs";
 import { DEFAULT_CAR_SPECS, SPEC_TABS } from "../data/carSpecs";
 import SpecCard from "./carSpecs/SpecCard";
@@ -9,19 +15,29 @@ interface SpecsTabsProps {
   onTabChange?: (tab: SpecTab) => void;
 }
 
+const RESUME_DELAY_MS = 2000;
+const SCROLL_SPEED_PX_PER_SEC = 26;
+
 export default function SpecsTabs({
   specs = DEFAULT_CAR_SPECS,
   initialTab = "all",
   onTabChange,
 }: SpecsTabsProps) {
   const [activeTab, setActiveTab] = useState<SpecTab>(initialTab);
-  const [pausedMobile, setPausedMobile] = useState<boolean>(false);
+  const [manuallyPaused, setManuallyPaused] = useState<boolean>(false);
+  const [interactionPaused, setInteractionPaused] = useState<boolean>(false);
   const [prefersReducedMotion, setPrefersReducedMotion] =
     useState<boolean>(false);
 
-  const trackRef = useRef<HTMLDivElement | null>(null);
-  const offsetRef = useRef<number>(0);
+  const scrollContainerRef = useRef<HTMLDivElement | null>(null);
+  const firstHalfRef = useRef<HTMLDivElement | null>(null);
+
+  const scrollPosRef = useRef<number>(0);
   const lastTimeRef = useRef<number | null>(null);
+  const resumeTimerRef = useRef<number | null>(null);
+  const isTouchingRef = useRef<boolean>(false);
+  const isAutoScrollingRef = useRef<boolean>(false);
+  const pausedRef = useRef<boolean>(false);
 
   useEffect(() => {
     const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -46,47 +62,159 @@ export default function SpecsTabs({
     return "grid-cols-2 lg:grid-cols-4";
   }, [filteredSpecs.length]);
 
-  const shouldScrollMobile =
-    filteredSpecs.length > 2 && !pausedMobile && !prefersReducedMotion;
+  const hasLoop = filteredSpecs.length > 2 && !prefersReducedMotion;
+  const isPaused = manuallyPaused || interactionPaused || prefersReducedMotion;
 
   useEffect(() => {
-    offsetRef.current = 0;
-    lastTimeRef.current = null;
-    if (trackRef.current) {
-      trackRef.current.style.transform = "translate3d(0, 0px, 0)";
-    }
-  }, [activeTab]);
-
-  useEffect(() => {
-    if (!shouldScrollMobile) {
+    pausedRef.current = isPaused;
+    if (!isPaused) {
       lastTimeRef.current = null;
-      return;
     }
+  }, [isPaused]);
+
+  const getLoopHeight = useCallback(() => {
+    const el = scrollContainerRef.current;
+    if (!el) return 0;
+    if (firstHalfRef.current && firstHalfRef.current.offsetHeight > 0) {
+      return firstHalfRef.current.offsetHeight;
+    }
+    return el.scrollHeight / 2;
+  }, []);
+
+  const clearResumeTimer = useCallback(() => {
+    if (resumeTimerRef.current !== null) {
+      window.clearTimeout(resumeTimerRef.current);
+      resumeTimerRef.current = null;
+    }
+  }, []);
+
+  const scheduleResume = useCallback(() => {
+    clearResumeTimer();
+    if (prefersReducedMotion || manuallyPaused || isTouchingRef.current) return;
+
+    resumeTimerRef.current = window.setTimeout(() => {
+      setInteractionPaused(false);
+      lastTimeRef.current = null;
+    }, RESUME_DELAY_MS);
+  }, [clearResumeTimer, manuallyPaused, prefersReducedMotion]);
+
+  const pauseForIdle = useCallback(() => {
+    if (prefersReducedMotion || manuallyPaused) return;
+    setInteractionPaused(true);
+    scheduleResume();
+  }, [manuallyPaused, prefersReducedMotion, scheduleResume]);
+
+  useEffect(() => {
+    return () => clearResumeTimer();
+  }, [clearResumeTimer]);
+
+  // Reset position on tab change
+  useEffect(() => {
+    clearResumeTimer();
+    setInteractionPaused(false);
+    scrollPosRef.current = 0;
+    lastTimeRef.current = null;
+
+    const el = scrollContainerRef.current;
+    if (el) {
+      isAutoScrollingRef.current = true;
+      el.scrollTop = 0;
+      requestAnimationFrame(() => {
+        isAutoScrollingRef.current = false;
+      });
+    }
+  }, [activeTab, filteredSpecs.length, clearResumeTimer]);
+
+  // Continuous auto-scroll loop (reads pausedRef so pausing never tears down rAF)
+  useEffect(() => {
+    if (!hasLoop) return;
 
     let rafId = 0;
-    const speedPxPerSec = 18;
 
     const step = (now: number) => {
-      if (lastTimeRef.current !== null && trackRef.current) {
-        const dt = Math.min((now - lastTimeRef.current) / 1000, 0.1);
-        const halfHeight = trackRef.current.scrollHeight / 2;
+      const el = scrollContainerRef.current;
+      const loopHeight = getLoopHeight();
 
-        if (halfHeight > 0) {
-          offsetRef.current += speedPxPerSec * dt;
-          if (offsetRef.current >= halfHeight) {
-            offsetRef.current %= halfHeight;
+      if (
+        el &&
+        loopHeight > 0 &&
+        !pausedRef.current &&
+        !isTouchingRef.current
+      ) {
+        if (lastTimeRef.current !== null) {
+          const dt = Math.min((now - lastTimeRef.current) / 1000, 0.1);
+          let nextPos = el.scrollTop + SCROLL_SPEED_PX_PER_SEC * dt;
+
+          // Clamp/wrap strictly inside [0, loopHeight)
+          if (nextPos >= loopHeight) {
+            nextPos = nextPos % loopHeight;
+          } else if (nextPos < 0) {
+            nextPos = ((nextPos % loopHeight) + loopHeight) % loopHeight;
           }
-          trackRef.current.style.transform = `translate3d(0, -${offsetRef.current}px, 0)`;
+
+          scrollPosRef.current = nextPos;
+          isAutoScrollingRef.current = true;
+          el.scrollTop = nextPos;
+          requestAnimationFrame(() => {
+            isAutoScrollingRef.current = false;
+          });
         }
+        lastTimeRef.current = now;
+      } else {
+        lastTimeRef.current = now;
       }
 
-      lastTimeRef.current = now;
       rafId = requestAnimationFrame(step);
     };
 
     rafId = requestAnimationFrame(step);
     return () => cancelAnimationFrame(rafId);
-  }, [shouldScrollMobile, filteredSpecs.length]);
+  }, [hasLoop, getLoopHeight]);
+
+  const handleUserScroll = () => {
+    const el = scrollContainerRef.current;
+    if (!el || isAutoScrollingRef.current) return;
+
+    const loopHeight = getLoopHeight();
+    if (loopHeight > 0) {
+      // Seamlessly wrap both downward past loopHeight and upward past 0
+      if (el.scrollTop >= loopHeight) {
+        isAutoScrollingRef.current = true;
+        el.scrollTop -= loopHeight;
+        requestAnimationFrame(() => {
+          isAutoScrollingRef.current = false;
+        });
+      } else if (el.scrollTop <= 0) {
+        isAutoScrollingRef.current = true;
+        el.scrollTop += loopHeight;
+        requestAnimationFrame(() => {
+          isAutoScrollingRef.current = false;
+        });
+      }
+    }
+
+    scrollPosRef.current = el.scrollTop;
+    pauseForIdle();
+  };
+
+  const handleTouchStart = () => {
+    isTouchingRef.current = true;
+    clearResumeTimer();
+    if (!prefersReducedMotion && !manuallyPaused) {
+      setInteractionPaused(true);
+    }
+  };
+
+  const handleTouchEnd = () => {
+    isTouchingRef.current = false;
+    scheduleResume();
+  };
+
+  const handleToggleManualPause = () => {
+    clearResumeTimer();
+    setInteractionPaused(false);
+    setManuallyPaused((prev) => !prev);
+  };
 
   const handleSelectTab = (tab: SpecTab) => {
     setActiveTab(tab);
@@ -97,9 +225,9 @@ export default function SpecsTabs({
     <section
       id="specs-tabs"
       aria-labelledby="specs-tabs-section-heading"
-      className="min-w-0 overflow-hidden scroll-mt-16 sm:scroll-mt-20 relative"
+      className="relative min-w-0 overflow-hidden scroll-mt-16 sm:scroll-mt-20"
     >
-      <div className="relative min-w-0 overflow-hidden rounded-3xl border border-white/10 bg-[#131317] p-4 sm:p-8 shadow-2xl">
+      <div className="relative min-w-0 overflow-hidden rounded-3xl border border-white/10 bg-[#131317] p-4 shadow-2xl sm:p-8">
         <div className="pointer-events-none absolute -top-24 -left-24 h-60 w-60 rounded-full bg-[#ffb74d]/10 blur-3xl" />
 
         <div className="relative z-10 min-w-0 space-y-5 sm:space-y-6">
@@ -111,7 +239,7 @@ export default function SpecsTabs({
               </span>
               <h2
                 id="specs-tabs-section-heading"
-                className="font-display mt-2 text-3xl sm:text-4xl tracking-wide text-white"
+                className="font-display mt-2 text-3xl tracking-wide text-white sm:text-4xl"
               >
                 DETALLES DEL VEHÍCULO
               </h2>
@@ -132,7 +260,7 @@ export default function SpecsTabs({
                     role="tab"
                     aria-selected={isSelected}
                     onClick={() => handleSelectTab(tab.id)}
-                    className={`flex-auto sm:flex-initial min-w-0 rounded-xl px-1.5 py-2 text-[11px] sm:px-3.5 sm:text-sm font-semibold transition-all cursor-pointer whitespace-nowrap text-center ${
+                    className={`min-w-0 flex-auto cursor-pointer whitespace-nowrap rounded-xl px-1.5 py-2 text-center text-[11px] font-semibold transition-all sm:flex-initial sm:px-3.5 sm:text-sm ${
                       isSelected
                         ? "bg-[#c62828] text-white shadow-lg shadow-[#c62828]/25"
                         : "text-[#9e9ea8] hover:text-white"
@@ -145,27 +273,41 @@ export default function SpecsTabs({
             </div>
           </div>
 
-          {/* Mobile View: Uniform 150px minimum height per card */}
-          <div
-            onTouchStart={() => setPausedMobile(true)}
-            onTouchEnd={() => setPausedMobile(false)}
-            className="sm:hidden"
-          >
+          {/* Mobile View: Bounded bidirectional loop + 2s auto-resume */}
+          <div className="sm:hidden">
             {filteredSpecs.length > 2 ? (
               <>
-                <div className="relative h-[324px] overflow-hidden rounded-2xl">
+                <div className="relative overflow-hidden rounded-2xl">
                   <div
-                    ref={trackRef}
-                    className="flex flex-col gap-3 will-change-transform"
+                    ref={scrollContainerRef}
+                    onScroll={handleUserScroll}
+                    onTouchStart={handleTouchStart}
+                    onTouchEnd={handleTouchEnd}
+                    onTouchCancel={handleTouchEnd}
+                    onWheel={pauseForIdle}
+                    onPointerDown={pauseForIdle}
+                    className="flex h-[324px] touch-pan-y flex-col gap-3 overflow-y-auto overscroll-y-contain pr-0.5 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden"
                   >
-                    {[...filteredSpecs, ...filteredSpecs].map((item, idx) => (
-                      <div
-                        key={`${item.id}-${idx}`}
-                        className="min-h-[150px] shrink-0"
-                      >
-                        <SpecCard item={item} />
-                      </div>
-                    ))}
+                    <div ref={firstHalfRef} className="flex flex-col gap-3">
+                      {filteredSpecs.map((item) => (
+                        <div
+                          key={`a-${item.id}`}
+                          className="min-h-[150px] shrink-0"
+                        >
+                          <SpecCard item={item} />
+                        </div>
+                      ))}
+                    </div>
+                    <div aria-hidden="true" className="flex flex-col gap-3">
+                      {filteredSpecs.map((item) => (
+                        <div
+                          key={`b-${item.id}`}
+                          className="min-h-[150px] shrink-0"
+                        >
+                          <SpecCard item={item} />
+                        </div>
+                      ))}
+                    </div>
                   </div>
                   <div className="pointer-events-none absolute inset-x-0 top-0 h-5 bg-gradient-to-b from-[#131317] to-transparent" />
                   <div className="pointer-events-none absolute inset-x-0 bottom-0 h-6 bg-gradient-to-t from-[#131317] to-transparent" />
@@ -173,33 +315,58 @@ export default function SpecsTabs({
 
                 <div className="mt-2 flex min-h-6 items-center justify-between px-1 text-[11px] text-[#9e9ea8]">
                   <span>
-                    {pausedMobile || prefersReducedMotion
-                      ? "Desplazamiento pausado"
-                      : "Desplazamiento lento • Tocá para pausar"}
+                    {prefersReducedMotion
+                      ? "Desplazamiento automático desactivado"
+                      : manuallyPaused
+                        ? "Desplazamiento pausado"
+                        : interactionPaused
+                          ? "En pausa • Reanuda en 2s"
+                          : "Deslizá para explorar • Auto"}
                   </span>
                   {!prefersReducedMotion && (
                     <button
                       type="button"
-                      onClick={() => setPausedMobile((prev) => !prev)}
-                      className="font-mono-tech rounded-md border border-white/10 bg-[#0a0a0c] px-2 py-0.5 text-[10px] uppercase text-[#ffb74d] cursor-pointer"
+                      onClick={handleToggleManualPause}
+                      className="cursor-pointer rounded-md border border-white/10 bg-[#0a0a0c] px-2 py-0.5 font-mono-tech text-[10px] uppercase text-[#ffb74d]"
                     >
-                      {pausedMobile ? "Reanudar" : "Pausar"}
+                      {manuallyPaused ? "Reanudar" : "Pausar"}
                     </button>
                   )}
                 </div>
               </>
             ) : (
-              <div className="grid auto-rows-fr grid-cols-1 gap-3">
-                {filteredSpecs.map((item) => (
-                  <SpecCard key={item.id} item={item} />
-                ))}
-              </div>
+              <>
+                <div
+                  className={`flex h-[324px] flex-col gap-3 overflow-hidden rounded-2xl ${
+                    filteredSpecs.length === 1
+                      ? "justify-center"
+                      : "justify-between"
+                  }`}
+                >
+                  {filteredSpecs.map((item) => (
+                    <div key={item.id} className="min-h-[150px] flex-1">
+                      <SpecCard item={item} />
+                    </div>
+                  ))}
+                </div>
+
+                <div className="mt-2 flex min-h-6 items-center justify-between px-1 text-[11px] text-[#9e9ea8]">
+                  <span>
+                    {filteredSpecs.length === 1
+                      ? "1 especificación en esta categoría"
+                      : `${filteredSpecs.length} especificaciones en esta categoría`}
+                  </span>
+                  <span className="font-mono-tech text-[10px] uppercase text-[#9e9ea8]/80">
+                    Vista completa
+                  </span>
+                </div>
+              </>
             )}
           </div>
 
           {/* Desktop View: Equal row heights with min-h-[150px] and no max-height */}
           <div
-            className={`hidden sm:grid auto-rows-fr w-full min-w-0 ${desktopLayoutClass} gap-3.5`}
+            className={`hidden w-full min-w-0 auto-rows-fr sm:grid ${desktopLayoutClass} gap-3.5`}
           >
             {filteredSpecs.map((item) => (
               <SpecCard key={item.id} item={item} />
