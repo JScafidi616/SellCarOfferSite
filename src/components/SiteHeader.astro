@@ -12,15 +12,22 @@ const { config = HEADER_CONFIG } = Astro.props;
 <!-- Top Urgency & Contact Bar -->
 <header class='sticky top-0 z-50 border-b border-white/10 bg-[#0a0a0c]/90 backdrop-blur-md'>
 	<div class='mx-auto flex w-full max-w-6xl min-w-0 items-center justify-between gap-2 px-3 py-2 sm:px-6 sm:py-3'>
-		<div class='flex min-w-0 items-center gap-2 sm:gap-3'>
+		<a
+			href={import.meta.env.BASE_URL}
+			aria-label={`${config.titleStart} ${config.titleHighlight} — Volver al inicio`}
+			class='flex min-w-0 items-center gap-2 sm:gap-3 rounded-lg transition-opacity hover:opacity-85 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ffb74d]/70'
+		>
 			{config.showPulseDot && (
-				<span class='inline-block h-2 w-2 shrink-0 rounded-full bg-[#e53935] animate-ping'></span>
+				<span
+					aria-hidden='true'
+					class='inline-block h-2 w-2 shrink-0 rounded-full bg-[#e53935] animate-ping'
+				></span>
 			)}
 			<span class='font-display truncate text-base sm:text-2xl tracking-wider text-white'>
 				{config.titleStart}{' '}
 				<span class='text-[#e53935]'>{config.titleHighlight}</span>
 			</span>
-		</div>
+		</a>
 
 		<a
 			href={config.ctaHref}
