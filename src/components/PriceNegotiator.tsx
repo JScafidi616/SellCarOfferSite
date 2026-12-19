@@ -63,18 +63,18 @@ export default function PriceNegotiator({
     <section
       id="negociar"
       aria-label="Negociador de precio y oferta por WhatsApp"
-      className="min-w-0 overflow-hidden scroll-mt-16 sm:scroll-mt-20 relative"
+      className="relative min-w-0 overflow-hidden scroll-mt-16 sm:scroll-mt-20"
     >
-      <div className="relative min-w-0 overflow-hidden rounded-3xl border border-white/10 bg-[#131317] p-4 sm:p-8 shadow-2xl">
+      <div className="relative min-w-0 overflow-hidden rounded-3xl border border-white/10 bg-[#131317] p-3.5 shadow-2xl sm:p-8">
         {/* Subtle Dual Ambient Glow */}
         <div className="pointer-events-none absolute -top-24 -left-24 h-60 w-60 rounded-full bg-[#ffb74d]/10 blur-3xl" />
         <div className="pointer-events-none absolute -bottom-24 -right-24 h-64 w-64 rounded-full bg-[#e53935]/15 blur-3xl" />
 
-        <div className="relative z-10 min-w-0 space-y-5 sm:space-y-6">
+        <div className="relative z-10 min-w-0 space-y-3.5 sm:space-y-6">
           {/* Header */}
-          <div className="flex min-w-0 flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+          <div className="flex min-w-0 flex-col justify-between gap-3.5 sm:flex-row sm:items-end">
             <div className="min-w-0">
-              <span className="inline-flex items-center gap-2 rounded-full border border-[#ffb74d]/30 bg-[#ffb74d]/10 px-3 py-1 text-[11px] font-semibold uppercase tracking-wider text-[#ffb74d]">
+              <span className="inline-flex items-center gap-2 rounded-full border border-[#ffb74d]/30 bg-[#ffb74d]/10 px-3 py-1 font-mono-tech text-xs font-semibold uppercase tracking-wider text-[#ffb74d]">
                 {config.badgeText}
               </span>
               <h2 className="font-display mt-2 text-3xl sm:text-4xl tracking-wide text-white">
@@ -82,26 +82,25 @@ export default function PriceNegotiator({
               </h2>
             </div>
 
-            <div className="flex items-center justify-between gap-3 rounded-2xl border border-white/10 bg-[#0a0a0c]/70 px-3.5 py-2 sm:block sm:rounded-none sm:border-0 sm:bg-transparent sm:px-0 sm:py-0 sm:text-right">
-              <span className="text-[11px] uppercase tracking-wider text-[#9e9ea8] sm:block">
+            <div className="flex items-center justify-between gap-3 rounded-xl border border-white/10 bg-[#0a0a0c]/70 px-3 py-1.5 sm:block sm:rounded-none sm:border-0 sm:bg-transparent sm:px-0 sm:py-0 sm:text-right">
+              <span className="font-mono-tech text-xs uppercase tracking-wider text-[#9e9ea8] sm:block">
                 {config.priceLabel}
               </span>
               <div className="flex items-baseline gap-2 sm:justify-end">
-                <span className="font-mono-tech text-sm sm:text-base font-bold text-[#9e9ea8] line-through">
+                <span className="font-mono-tech text-xs font-bold text-[#9e9ea8] line-through sm:text-base">
                   ₡{config.previousPrice.toLocaleString("es-CR")}
                 </span>
-                <span className="font-mono-tech text-lg sm:text-xl font-bold text-[#00e676]">
+                <span className="font-mono-tech text-base font-bold text-[#00e676] sm:text-xl">
                   ₡{basePrice.toLocaleString("es-CR")}
                 </span>
               </div>
             </div>
           </div>
-
           {/* Mobile-First Stack -> Desktop 12-Col Split */}
-          <div className="grid min-w-0 grid-cols-1 gap-4 lg:grid-cols-12 lg:items-stretch lg:gap-6">
+          <div className="grid min-w-0 grid-cols-1 gap-3 lg:grid-cols-12 lg:items-stretch lg:gap-6">
             {/* Live Offer Readout */}
-            <div className="flex min-w-0 flex-col justify-between rounded-2xl border border-white/10 bg-[#0a0a0c]/90 p-5 sm:p-6 text-center lg:col-span-7">
-              <div className="flex items-center justify-between gap-2 text-[11px] font-medium uppercase tracking-widest text-[#9e9ea8]">
+            <div className="flex min-w-0 flex-col justify-between rounded-2xl border border-white/10 bg-[#0a0a0c]/90 p-3.5 text-center sm:p-6 lg:col-span-7">
+              <div className="flex items-center justify-between gap-2 text-[10px] font-medium uppercase tracking-widest text-[#9e9ea8] sm:text-[11px]">
                 <span>Tu Propuesta</span>
                 <span className="font-mono-tech rounded-md border border-white/10 bg-[#131317] px-2 py-0.5 text-[10px] text-[#ffb74d]">
                   {diffFromBase <= 0
@@ -110,29 +109,29 @@ export default function PriceNegotiator({
                 </span>
               </div>
 
-              <div className="font-mono-tech my-3 text-4xl sm:text-5xl font-bold tracking-tight text-white">
+              <div className="font-mono-tech my-1.5 text-3xl font-bold tracking-tight text-white sm:my-3 sm:text-5xl">
                 {formattedOffer}
               </div>
 
               <div
-                className={`mx-auto inline-flex max-w-full items-center gap-2 rounded-xl border px-3.5 py-2 text-xs sm:text-sm font-medium transition-colors ${feedback.badgeClass}`}
+                className={`mx-auto inline-flex max-w-full items-center gap-2 rounded-xl border px-3 py-1.5 text-xs font-medium transition-colors sm:px-3.5 sm:py-2 sm:text-sm ${feedback.badgeClass}`}
               >
                 <span className="break-words">{feedback.label}</span>
               </div>
             </div>
 
             {/* Controls + WhatsApp CTA */}
-            <div className="flex min-w-0 flex-col justify-between gap-4 lg:col-span-5">
-              <div className="space-y-4 rounded-2xl border border-white/10 bg-[#0a0a0c]/60 p-4">
+            <div className="flex min-w-0 flex-col justify-between gap-3 lg:col-span-5 lg:gap-4">
+              <div className="space-y-3 rounded-2xl border border-white/10 bg-[#0a0a0c]/60 p-3 sm:space-y-4 sm:p-4">
                 {/* Range Slider with Visible Thumb Dot */}
-                <div className="space-y-2.5">
-                  <div className="flex justify-between font-mono-tech text-[11px] text-[#9e9ea8]">
+                <div className="space-y-1.5 sm:space-y-2.5">
+                  <div className="flex justify-between font-mono-tech text-[10px] text-[#9e9ea8] sm:text-[11px]">
                     <span>₡{(minPrice / 1000000).toFixed(1)}M</span>
                     <span>Desliza para ajustar</span>
                     <span>₡{(maxPrice / 1000000).toFixed(1)}M</span>
                   </div>
 
-                  <div className="relative flex h-7 items-center">
+                  <div className="relative flex h-6 items-center sm:h-7">
                     {/* Track */}
                     <div className="h-2 w-full overflow-hidden rounded-full bg-[#1a1a20]">
                       <div
@@ -163,7 +162,7 @@ export default function PriceNegotiator({
                 </div>
 
                 {/* Quick Preset Chips */}
-                <div className="grid grid-cols-2 gap-2">
+                <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-4 sm:gap-2">
                   {config.quickPresets.map((preset) => {
                     const isSelected = offer === preset;
                     return (
@@ -171,7 +170,7 @@ export default function PriceNegotiator({
                         key={preset}
                         type="button"
                         onClick={() => updateOffer(preset)}
-                        className={`font-mono-tech min-h-[44px] rounded-xl border px-3 py-2 text-xs sm:text-sm font-semibold transition-all cursor-pointer ${
+                        className={`font-mono-tech min-h-[40px] rounded-xl border px-2.5 py-1.5 text-xs font-semibold transition-all cursor-pointer sm:min-h-[44px] sm:px-3 sm:py-2 sm:text-sm ${
                           isSelected
                             ? "border-[#e53935] bg-[#e53935]/20 text-white shadow-[0_0_15px_rgba(229,57,53,0.3)]"
                             : "border-white/10 bg-[#1a1a20] text-[#9e9ea8] hover:border-white/25 hover:text-white"
@@ -189,7 +188,7 @@ export default function PriceNegotiator({
                 href={whatsappUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="wa-pulse flex min-h-[54px] w-full items-center justify-center gap-3 rounded-2xl bg-[#25D366] px-5 py-4 text-center text-sm sm:text-base font-bold text-[#0a0a0c] transition-transform hover:bg-[#00e676] hover:scale-[1.01] active:scale-[0.99]"
+                className="wa-pulse flex min-h-[48px] w-full items-center justify-center gap-3 rounded-2xl bg-[#25D366] px-4 py-3 text-center text-sm font-bold text-[#0a0a0c] transition-transform hover:bg-[#00e676] hover:scale-[1.01] active:scale-[0.99] sm:min-h-[54px] sm:px-5 sm:py-4 sm:text-base"
               >
                 <span>{config.ctaLabel}</span>
               </a>

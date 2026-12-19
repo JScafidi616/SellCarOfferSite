@@ -32,7 +32,7 @@ export const DEFAULT_FEEDBACK_TIERS: OfferFeedbackTier[] = [
 
 export const DEFAULT_PRICE_NEGOTIATOR_CONFIG: PriceNegotiatorConfig = {
   heading: "HAZ TU OFERTA DE COMPRA",
-  badgeText: "💸 Negociación directa con el vendedor",
+  badgeText: "💸 Negociación de Precio",
   priceLabel: "Precio Base",
   previousPrice: 3850000,
   basePrice: 3600000,
