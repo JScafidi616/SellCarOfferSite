@@ -105,7 +105,7 @@ export default function SpecsTabs({
         <div className="relative z-10 min-w-0 space-y-5 sm:space-y-6">
           <div className="flex min-w-0 flex-col justify-between gap-3.5 sm:flex-row sm:items-end">
             <div className="min-w-0">
-              <span className="inline-flex items-center gap-2 rounded-full border border-[#e53935]/30 bg-[#e53935]/10 px-3 py-1 text-xs font-semibold uppercase tracking-wider text-[#e53935]">
+              <span className="inline-flex items-center gap-2 rounded-full border border-[#e53935]/30 bg-[#e53935]/10 px-3 py-1 font-mono-tech text-xs font-semibold uppercase tracking-wider text-[#ff6b6b]">
                 🔧 Ficha Técnica
               </span>
               <h2
@@ -133,8 +133,8 @@ export default function SpecsTabs({
                     onClick={() => handleSelectTab(tab.id)}
                     className={`flex-auto sm:flex-initial min-w-0 rounded-xl px-1.5 py-2 text-[11px] sm:px-3.5 sm:text-sm font-semibold transition-all cursor-pointer whitespace-nowrap text-center ${
                       isSelected
-                        ? "bg-[#e53935] text-white shadow-[0_0_15px_rgba(229,57,53,0.35)]"
-                        : "text-[#9e9ea8] hover:bg-[#1a1a20] hover:text-white"
+                        ? "bg-[#c62828] text-white shadow-lg shadow-[#c62828]/25"
+                        : "text-[#9e9ea8] hover:text-white"
                     }`}
                   >
                     {tab.label}
