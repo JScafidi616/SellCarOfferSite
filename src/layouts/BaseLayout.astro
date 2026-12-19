@@ -26,9 +26,22 @@ const {
 		<link rel='preconnect' href='https://fonts.googleapis.com' />
 		<link rel='preconnect' href='https://fonts.gstatic.com' crossorigin />
 		<link
+			rel='preload'
+			as='style'
 			href='https://fonts.googleapis.com/css2?family=Bebas+Neue&family=JetBrains+Mono:wght@400;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap'
-			rel='stylesheet'
 		/>
+		<link
+			rel='stylesheet'
+			href='https://fonts.googleapis.com/css2?family=Bebas+Neue&family=JetBrains+Mono:wght@400;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap'
+			media='print'
+			onload="this.media='all'"
+		/>
+		<noscript>
+			<link
+				rel='stylesheet'
+				href='https://fonts.googleapis.com/css2?family=Bebas+Neue&family=JetBrains+Mono:wght@400;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap'
+			/>
+		</noscript>
 	</head>
 	<body class='bg-[#0a0a0c] text-[#f4f4f6] antialiased selection:bg-[#e53935] selection:text-white'>
 		<canvas

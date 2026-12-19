@@ -336,6 +336,10 @@ function PhotoCarouselContent({
               src={activeLightboxSrc}
               alt={currentPhoto.alt}
               draggable={false}
+              loading="eager"
+              decoding="async"
+              fetchPriority={activeIndex === 0 ? "high" : "auto"}
+              onError={() => markBroken(currentPhoto.id)}
               onMouseDown={handleImageMouseDown}
               onClick={handleImageClick}
               style={{
@@ -502,7 +506,7 @@ function PhotoCarouselContent({
         <div className="grid grid-cols-3 gap-2">
           {photos.map((photo, idx) => {
             const isActive = idx === activeIndex;
-            const thumbSrc = resolveSrc(photo.src);
+            const thumbSrc = resolveSrc(photo.thumbSrc ?? photo.src);
             return (
               <button
                 key={photo.id}
@@ -520,6 +524,8 @@ function PhotoCarouselContent({
                     src={thumbSrc}
                     alt={photo.alt}
                     draggable={false}
+                    loading="lazy"
+                    decoding="async"
                     onError={() => markBroken(photo.id)}
                     className="h-full w-full object-cover"
                   />
