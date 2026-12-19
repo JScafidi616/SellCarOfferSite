@@ -1,0 +1,25 @@
+---
+import type { FooterConfig } from '../types/footer';
+import { FOOTER_CONFIG } from '../data/footer';
+
+interface Props {
+	config?: FooterConfig;
+}
+
+const { config = FOOTER_CONFIG } = Astro.props;
+---
+
+<footer class='border-t border-white/10 py-5 sm:py-8 px-4 text-center text-xs text-[#9e9ea8] space-y-1.5'>
+	<p>{config.infoLine}</p>
+	<p>
+		{config.creditPrefix}{' '}
+		<a
+			href={config.authorHref}
+			target='_blank'
+			rel='noopener noreferrer'
+			class='font-semibold text-[#f4f4f6] underline decoration-white/25 underline-offset-4 hover:text-[#ffb74d] hover:decoration-[#ffb74d] transition'
+		>
+			{config.authorName}
+		</a>
+	</p>
+</footer>
