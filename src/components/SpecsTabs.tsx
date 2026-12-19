@@ -103,6 +103,7 @@ export default function SpecsTabs({
         <div className="pointer-events-none absolute -top-24 -left-24 h-60 w-60 rounded-full bg-[#ffb74d]/10 blur-3xl" />
 
         <div className="relative z-10 min-w-0 space-y-5 sm:space-y-6">
+          {/* Header */}
           <div className="flex min-w-0 flex-col justify-between gap-3.5 sm:flex-row sm:items-end">
             <div className="min-w-0">
               <span className="inline-flex items-center gap-2 rounded-full border border-[#e53935]/30 bg-[#e53935]/10 px-3 py-1 font-mono-tech text-xs font-semibold uppercase tracking-wider text-[#ff6b6b]">
