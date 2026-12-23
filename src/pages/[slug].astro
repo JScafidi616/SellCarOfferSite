@@ -1,0 +1,51 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import HeroSection from '../components/hero/HeroSection.astro';
+import PhotoCarousel from '../components/PhotoCarousel.tsx';
+import SpecsTabs from '../components/SpecsTabs.tsx';
+import PriceNegotiator from '../components/PriceNegotiator.tsx';
+import QuickActionsSection from '../components/actions/QuickActionsSection.astro';
+import { CARS } from '../data/cars';
+import { SITE_URL } from '../data/site';
+import type { CarListing } from '../types/car';
+
+export function getStaticPaths() {
+	return CARS.map((car) => ({
+		params: { slug: car.slug },
+		props: { car },
+	}));
+}
+
+interface Props {
+	car: CarListing;
+}
+
+const { car } = Astro.props;
+const pageUrl = `${SITE_URL}/${car.slug}`;
+---
+
+<BaseLayout
+	title={car.seo.title}
+	description={car.seo.description}
+	image={car.seo.ogImage}
+	imageType={car.seo.ogImageType}
+	imageAlt={car.seo.imageAlt ?? `${car.seo.title} en ${car.seo.locationCity}`}
+	url={pageUrl}
+>
+	<main class='mx-auto flex w-full max-w-6xl min-w-0 flex-col gap-5 sm:gap-12 px-3 py-3 sm:px-6 sm:py-6 mb-8'>
+		<!-- Hero Section: Contained above-the-fold mobile hierarchy -->
+		<HeroSection>
+			<PhotoCarousel slot='mobile-gallery' client:load />
+			<PhotoCarousel slot='desktop-gallery' client:visible />
+		</HeroSection>
+
+		<!-- Quick Actions & Contact Section -->
+		<QuickActionsSection />
+
+		<!-- Detailed Specs Filter Tabs -->
+		<SpecsTabs client:visible />
+
+		<!-- Price Negotiator Section -->
+		<PriceNegotiator client:visible />
+	</main>
+</BaseLayout>
