@@ -9,11 +9,13 @@ import {
 	SITE_LANG,
 	DEFAULT_META,
 } from '../data/site';
+import type { ImageMetadata } from 'astro';
+type ImageInput = string | ImageMetadata;
 
 interface Props {
 	title?: string;
 	description?: string;
-	image?: string;
+	image?: ImageInput;
 	imageType?: 'image/jpeg' | 'image/webp' | 'image/png';
 	imageAlt?: string;
 	url?: string;
@@ -28,7 +30,15 @@ const {
 	url = SITE_URL,
 } = Astro.props;
 
-const absoluteImageUrl = new URL(image, SITE_URL).toString();
+const rawImage =
+	typeof image === 'string'
+		? image
+		: image && 'src' in image
+			? image.src
+			: DEFAULT_META.image;
+
+const normalizedImage = rawImage.startsWith('/') ? rawImage : `/${rawImage}`;
+const absoluteImageUrl = new URL(normalizedImage, SITE_URL).toString();
 const canonicalUrl = new URL(url, SITE_URL).toString();
 ---
 
@@ -42,8 +52,8 @@ const canonicalUrl = new URL(url, SITE_URL).toString();
 		<link rel='canonical' href={canonicalUrl} />
 		<!-- Open Graph / WhatsApp / Facebook -->
 		<meta property='og:type' content='website' />
-		<meta property='og:site_name' content='Venta Kia Rio 2013' />
-		<meta property='og:locale' content='es_CR' />
+		<meta property='og:site_name' content={SITE_NAME} />
+		<meta property='og:locale' content={SITE_LOCALE} />
 		<meta property='og:url' content={canonicalUrl} />
 		<meta property='og:title' content={title} />
 		<meta property='og:description' content={description} />
