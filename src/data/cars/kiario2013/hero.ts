@@ -1,4 +1,4 @@
-import type { HeroConfig } from "../types/hero";
+import type { HeroConfig } from "../../../types/hero";
 
 export const DEFAULT_HERO_CONFIG: HeroConfig = {
   ariaLabel: "Resumen principal del vehículo",
@@ -6,10 +6,11 @@ export const DEFAULT_HERO_CONFIG: HeroConfig = {
   titlePrefix: "EN VENTA - KIA RIO HATCHBACK",
   titleHighlight: "2013",
   highlights: [
-    { id: "engine", label: "Galsolina 1.400 cc" },
+    { id: "engine", label: "Gasolina 1.400 cc" },
     { id: "transmission", label: "Manual 6 velocidades" },
     { id: "marchamo", label: "Marchamo 2027", accent: true },
     { id: "traspaso", label: "Traspaso incluido", accent: true },
+    { id: "Hibrido", label: "Gas LP" },
   ],
   priceStrip: {
     label: "Precio (Negociable)",

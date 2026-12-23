@@ -1,4 +1,4 @@
-import type { FooterConfig } from "../types/footer";
+import type { FooterConfig } from "../../../types/footer";
 
 export const FOOTER_CONFIG: FooterConfig = {
   infoLine: "Kia Rio Hatchback 2013 • Venta Directa • Tel/WhatsApp: 8358-3707",

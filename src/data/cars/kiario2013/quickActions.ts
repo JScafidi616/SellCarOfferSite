@@ -1,4 +1,4 @@
-import type { QuickActionsConfig } from "../types/actions";
+import type { QuickActionsConfig } from "../../../types/actions";
 
 const PHONE_RAW = "+50683583707";
 const PHONE_DISPLAY = "8358-3707";

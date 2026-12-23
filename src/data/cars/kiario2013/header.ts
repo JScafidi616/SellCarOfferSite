@@ -1,4 +1,4 @@
-import type { HeaderConfig } from "../types/header";
+import type { HeaderConfig } from "../../../types/header";
 
 export const HEADER_CONFIG: HeaderConfig = {
   titleStart: "Oportunidad",

@@ -1,4 +1,4 @@
-import type { CarSpecItem, SpecTabMeta } from "../types/specs";
+import type { CarSpecItem, SpecTabMeta } from "../../../types/specs";
 
 export const SPEC_TABS: SpecTabMeta[] = [
   { id: "all", label: "Todos" },

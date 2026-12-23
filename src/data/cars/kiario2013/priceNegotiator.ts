@@ -1,7 +1,7 @@
 import type {
   OfferFeedbackTier,
   PriceNegotiatorConfig,
-} from "../types/negotiator";
+} from "../../../types/negotiator";
 
 export const DEFAULT_FEEDBACK_TIERS: OfferFeedbackTier[] = [
   {

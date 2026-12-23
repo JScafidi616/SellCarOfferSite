@@ -1,10 +1,10 @@
-import type { CarPhoto } from "../types/gallery";
-import front from "../assets/car-2.webp";
-import frontThumb from "../assets/car-2-thumb.webp";
-import rear from "../assets/car-1.webp";
-import rearThumb from "../assets/car-1-thumb.webp";
-import interior from "../assets/car-3.webp";
-import interiorThumb from "../assets/car-3-thumb.webp";
+import type { CarPhoto } from "../../../types/gallery";
+import front from "../../../assets/kiario2013/car-2.webp";
+import frontThumb from "../../../assets/kiario2013/car-2-thumb.webp";
+import rear from "../../../assets/kiario2013/car-1.webp";
+import rearThumb from "../../../assets/kiario2013/car-1-thumb.webp";
+import interior from "../../../assets/kiario2013/car-3.webp";
+import interiorThumb from "../../../assets/kiario2013/car-3-thumb.webp";
 
 export const PHOTO_ZOOM_LEVELS = [1, 1.75, 2.5] as const;
 
