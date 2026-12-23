@@ -64,25 +64,19 @@ function seoArtifacts() {
         const sitemap = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`;
 
         // 3. llms.txt (catalog + per-car summary)
-        const carSections = CARS_SEO.map((car) => {
+        const carLinks = CARS_SEO.map((car) => {
           const formattedPrice = `₡${car.priceColones.toLocaleString("es-CR")} ${car.currency}`;
-          return [
-            `## ${car.model} (/${car.slug})`,
-            `- **URL:** ${SITE_URL}/${car.slug}`,
-            `- **Motor:** ${car.engine}`,
-            `- **Transmisión:** ${car.transmission}`,
-            `- **Precio:** ${formattedPrice}`,
-            `- **Incluye:** ${car.includes.join(" y ")}`,
-            `- **Ubicación:** ${car.location}`,
-          ].join("\n");
-        }).join("\n\n");
+          return `- [${car.model}](${SITE_URL}/${car.slug}): ${car.engine}, ${car.transmission}, ${formattedPrice}, ${car.includes.join(" y ")}, ${car.location}.`;
+        }).join("\n");
 
         const llms = [
-          `# ${SITE_NAME} — Vehículos en venta en Costa Rica`,
+          `# ${SITE_NAME}`,
           "",
-          `> Catálogo de vehículos en venta directa con documentación al día.`,
+          `> Catálogo de vehículos en venta directa con documentación al día en Costa Rica.`,
           "",
-          carSections,
+          "## Vehículos disponibles",
+          `- [Catálogo principal](${SITE_URL}/): Listado general y redirección a vehículos activos.`,
+          carLinks,
         ].join("\n");
 
         // 4. site.webmanifest
@@ -100,15 +94,29 @@ function seoArtifacts() {
           2,
         );
 
-        // 5. ard.json (App Resource Discovery)
+        // 5. ard.json (Agentic Resource Discovery)
         const wellKnownDir = join(outDir, ".well-known");
         mkdirSync(wellKnownDir, { recursive: true });
 
         const ard = JSON.stringify(
           {
+            specVersion: "1.0",
             name: SITE_NAME,
             url: SITE_URL,
-            routes: CARS_SEO.map((car) => `/${car.slug}`),
+            entries: [
+              {
+                identifier: "home",
+                displayName: `${SITE_NAME} Catalog`,
+                type: "website",
+                url: `${SITE_URL}/`,
+              },
+              ...CARS_SEO.map((car) => ({
+                identifier: car.slug,
+                displayName: car.title,
+                type: "listing",
+                url: `${SITE_URL}/${car.slug}`,
+              })),
+            ],
           },
           null,
           2,
