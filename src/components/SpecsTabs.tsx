@@ -6,7 +6,7 @@ import React, {
   useCallback,
 } from "react";
 import type { CarSpecItem, SpecTab } from "../types/specs";
-import { DEFAULT_CAR_SPECS, SPEC_TABS } from "../data/carSpecs";
+import { DEFAULT_CAR_SPECS, SPEC_TABS } from "../data/cars/kiario2013/carSpecs";
 import SpecCard from "./carSpecs/SpecCard";
 
 interface SpecsTabsProps {

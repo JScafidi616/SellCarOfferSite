@@ -7,7 +7,10 @@ import React, {
 } from "react";
 import { createPortal } from "react-dom";
 import type { CarPhoto, PhotoSource } from "../types/gallery";
-import { DEFAULT_CAR_PHOTOS, PHOTO_ZOOM_LEVELS } from "../data/carPhotos";
+import {
+  DEFAULT_CAR_PHOTOS,
+  PHOTO_ZOOM_LEVELS,
+} from "../data/cars/kiario2013/carPhotos";
 
 export type { CarPhoto };
 

@@ -1,6 +1,6 @@
 import React, { useState, useMemo } from "react";
 import type { PriceNegotiatorConfig } from "../types/negotiator";
-import { DEFAULT_PRICE_NEGOTIATOR_CONFIG } from "../data/priceNegotiator";
+import { DEFAULT_PRICE_NEGOTIATOR_CONFIG } from "../data/cars/kiario2013/priceNegotiator";
 
 interface PriceNegotiatorProps {
   config?: PriceNegotiatorConfig;
