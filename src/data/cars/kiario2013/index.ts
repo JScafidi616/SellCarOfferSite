@@ -13,7 +13,7 @@ export const kiaRio2013: CarListing = {
     title: "Vendo Kia Rio Hatchback 2013",
     description:
       "Motor 1,400 cc, caja manual de 6 velocidades, Marchamo 2027 pago y traspaso incluido. Ubicado en San Isidro de El General, Pérez Zeledón.",
-    ogImage: "/car-2-thumb.webp",
+    ogImage: "/cars/kiario2013/car-2-thumb.webp",
     ogImageType: "image/webp",
     lastmod: "2026-12-22",
     priceColones: 3_600_000,
