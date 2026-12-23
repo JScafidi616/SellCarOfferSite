@@ -38,7 +38,10 @@ const rawImage =
 			: DEFAULT_META.image;
 
 const normalizedImage = rawImage.startsWith('/') ? rawImage : `/${rawImage}`;
-const absoluteImageUrl = new URL(normalizedImage, SITE_URL).toString();
+const absoluteImageUrl = new URL(
+	normalizedImage,
+	SITE_URL + DEFAULT_META.image,
+).toString();
 const canonicalUrl = new URL(url, SITE_URL).toString();
 ---
 
