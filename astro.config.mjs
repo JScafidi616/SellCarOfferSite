@@ -18,4 +18,5 @@ export default defineConfig({
   experimental: {
     chromeDevtoolsWorkspace: true,
   },
+  site: "https://vendocarro.jscafidi616.workers.dev",
 });
